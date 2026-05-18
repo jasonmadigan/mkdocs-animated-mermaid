@@ -1,0 +1,17 @@
+/* demo-only overrides used by docs/. the plugin itself ships only generic
+   defaults under .animated-mermaid-host. consumers paint their own palette
+   by overriding the same custom properties. */
+
+.animated-mermaid-host {
+  --am-edge-default: #4fc3f7;
+  --am-edge-response: #78909c;
+  --am-edge-internal: #b39ddb;
+  --am-edge-reject: #ef5350;
+}
+
+[data-md-color-scheme="slate"] .animated-mermaid-host {
+  --am-edge-default: #4fc3f7;
+  --am-edge-response: #94a3b8;
+  --am-edge-internal: #c4b5fd;
+  --am-edge-reject: #ef5350;
+}

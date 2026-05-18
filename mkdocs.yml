@@ -38,6 +38,9 @@ plugins:
   - search
   - animated_mermaid
 
+extra_css:
+  - stylesheets/animated-mermaid-demo.css
+
 nav:
   - Home: index.md
   - Examples:

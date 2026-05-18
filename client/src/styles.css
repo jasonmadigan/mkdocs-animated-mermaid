@@ -271,10 +271,16 @@
   font-size: 0.85rem;
   line-height: 1.45;
   overflow-x: auto;
+  max-height: 20rem;
+  overflow-y: auto;
 }
 
 .am-detail-body pre {
   margin: 0.25rem 0;
+}
+
+.am-detail-body code {
+  font-size: 0.8rem;
 }
 
 /* hide the original per-step markdown sections once the controller has
