@@ -1,23 +1,28 @@
-"""The mkdocs plugin entry point.
+"""mkdocs plugin entry point for animated mermaid flowcharts.
 
-Phase 1 implements ``on_page_markdown`` only. It locates mermaid fences,
-extracts ``%%`` metadata, validates the schema and cross-references against
-the diagram, and stores parsed flows on ``page.meta``. The markdown is
-returned unchanged.
+Lifecycle:
 
-Later phases will implement ``on_page_content`` to wrap rendered diagrams,
-and ``on_config`` / ``on_files`` to ship the client bundle.
+* ``on_config`` registers the bundled CSS/JS in ``extra_css`` / ``extra_javascript``.
+* ``on_files`` adds those bundles to the mkdocs file collection so they are
+  copied into the build output (or served by ``mkdocs serve``).
+* ``on_page_markdown`` discovers mermaid fences carrying ``%% flow:`` metadata,
+  validates them, and stashes the parsed flows on ``page.meta``.
+* ``on_page_content`` wraps each rendered mermaid node in a host ``<div>`` and
+  emits a sidecar ``<script type="application/json">`` carrying the flow.
 """
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import yaml
 from mkdocs.exceptions import PluginError
 from mkdocs.plugins import BasePlugin
+from mkdocs.structure.files import File
 from pydantic import ValidationError as PydanticValidationError
 
+from mkdocs_animated_mermaid.injector import inject_hosts
 from mkdocs_animated_mermaid.parser import MermaidBlock, find_mermaid_blocks
 from mkdocs_animated_mermaid.schema import Document, Flow
 from mkdocs_animated_mermaid.validator import (
@@ -27,9 +32,44 @@ from mkdocs_animated_mermaid.validator import (
 
 META_KEY = "animated_mermaid"
 
+ASSETS_DIR = Path(__file__).parent / "assets"
+CSS_NAME = "animated-mermaid.css"
+JS_NAME = "animated-mermaid.js"
 
-class AnimatedMermaidPlugin(BasePlugin):  # type: ignore[type-arg]
-    """Discover, parse, and validate animated mermaid flows."""
+
+class AnimatedMermaidPlugin(BasePlugin):  # type: ignore[type-arg,no-untyped-call]
+    """Discover, parse, validate, and decorate animated mermaid flows."""
+
+    def on_config(self, config: Any) -> Any:
+        extra_css = list(config.get("extra_css") or [])
+        extra_js = list(config.get("extra_javascript") or [])
+
+        css_rel = f"assets/animated_mermaid/{CSS_NAME}"
+        js_rel = f"assets/animated_mermaid/{JS_NAME}"
+
+        if css_rel not in extra_css:
+            extra_css.append(css_rel)
+        if js_rel not in extra_js:
+            extra_js.append(js_rel)
+
+        config["extra_css"] = extra_css
+        config["extra_javascript"] = extra_js
+        return config
+
+    def on_files(self, files: Any, *, config: Any) -> Any:
+        for name in (CSS_NAME, JS_NAME):
+            src = ASSETS_DIR / name
+            if not src.exists():
+                continue
+            file_obj = File(
+                path=name,
+                src_dir=str(ASSETS_DIR),
+                dest_dir=config["site_dir"],
+                use_directory_urls=False,
+                dest_uri=f"assets/animated_mermaid/{name}",
+            )
+            files.append(file_obj)
+        return files
 
     def on_page_markdown(
         self,
@@ -92,7 +132,6 @@ class AnimatedMermaidPlugin(BasePlugin):  # type: ignore[type-arg]
         if errors:
             raise PluginError("\n".join(e.format() for e in errors))
 
-        # store flows for later phases; preserve document order.
         page.meta[META_KEY] = [
             {
                 "block": _block_summary(block),
@@ -103,9 +142,21 @@ class AnimatedMermaidPlugin(BasePlugin):  # type: ignore[type-arg]
 
         return markdown
 
+    def on_page_content(
+        self,
+        html: str,
+        *,
+        page: Any,
+        config: Any,
+        files: Any,
+    ) -> str:
+        flows = page.meta.get(META_KEY) if hasattr(page, "meta") else None
+        if not flows:
+            return html
+        return inject_hosts(html, flows)
+
 
 def _src_path(page: Any) -> str:
-    """Return a relative source path for diagnostics."""
     file_obj = getattr(page, "file", None)
     src = getattr(file_obj, "src_path", None) or getattr(page, "src_path", None)
     return src or "<unknown>"
@@ -121,7 +172,6 @@ def _block_summary(block: MermaidBlock) -> dict[str, Any]:
 
 
 def _format_pydantic_errors(exc: PydanticValidationError) -> list[str]:
-    """Render pydantic errors using the project's terse house style."""
     out: list[str] = []
     for err in exc.errors():
         loc = ".".join(str(p) for p in err["loc"]) or "<root>"

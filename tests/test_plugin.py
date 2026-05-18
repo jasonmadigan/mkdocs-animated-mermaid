@@ -1,15 +1,24 @@
-"""End-to-end tests through the plugin's on_page_markdown hook."""
+"""End-to-end tests through the plugin's lifecycle hooks."""
 
 from __future__ import annotations
 
+import json
 import textwrap
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 import pytest
+from bs4 import BeautifulSoup
 from mkdocs.exceptions import PluginError
 
-from mkdocs_animated_mermaid.plugin import META_KEY, AnimatedMermaidPlugin
+from mkdocs_animated_mermaid.plugin import (
+    ASSETS_DIR,
+    CSS_NAME,
+    JS_NAME,
+    META_KEY,
+    AnimatedMermaidPlugin,
+)
 
 
 @dataclass
@@ -168,6 +177,74 @@ def test_multiple_flows_on_one_page_stored_in_order() -> None:
     plugin.on_page_markdown(md, page=page, config={}, files=None)
     ids = [item["flow"]["id"] for item in page.meta[META_KEY]]
     assert ids == ["first", "second"]
+
+
+def test_on_config_appends_assets() -> None:
+    plugin = AnimatedMermaidPlugin()
+    config: dict[str, Any] = {"extra_css": [], "extra_javascript": []}
+    out = plugin.on_config(config)
+    assert any(p.endswith(CSS_NAME) for p in out["extra_css"])
+    assert any(p.endswith(JS_NAME) for p in out["extra_javascript"])
+
+
+def test_on_config_is_idempotent() -> None:
+    plugin = AnimatedMermaidPlugin()
+    config: dict[str, Any] = {"extra_css": [], "extra_javascript": []}
+    plugin.on_config(config)
+    plugin.on_config(config)
+    css_hits = [p for p in config["extra_css"] if p.endswith(CSS_NAME)]
+    js_hits = [p for p in config["extra_javascript"] if p.endswith(JS_NAME)]
+    assert len(css_hits) == 1
+    assert len(js_hits) == 1
+
+
+def test_on_config_preserves_existing_entries() -> None:
+    plugin = AnimatedMermaidPlugin()
+    config: dict[str, Any] = {
+        "extra_css": ["theme.css"],
+        "extra_javascript": ["theme.js"],
+    }
+    out = plugin.on_config(config)
+    assert "theme.css" in out["extra_css"]
+    assert "theme.js" in out["extra_javascript"]
+
+
+def test_on_files_registers_bundled_assets(tmp_path: Path) -> None:
+    plugin = AnimatedMermaidPlugin()
+    files: list[Any] = []
+    config: dict[str, Any] = {"site_dir": str(tmp_path), "use_directory_urls": True}
+    plugin.on_files(files, config=config)
+    if (ASSETS_DIR / CSS_NAME).exists():
+        assert any(getattr(f, "url", "").endswith(CSS_NAME) for f in files)
+    if (ASSETS_DIR / JS_NAME).exists():
+        assert any(getattr(f, "url", "").endswith(JS_NAME) for f in files)
+
+
+def test_on_page_content_wraps_rendered_mermaid_div(valid_markdown: str) -> None:
+    plugin = AnimatedMermaidPlugin()
+    page = _page("docs/examples/valid_flow.md")
+    plugin.on_page_markdown(valid_markdown, page=page, config={}, files=None)
+
+    rendered = '<pre class="mermaid">flowchart LR\n  client e1@--&gt; server</pre>'
+    out = plugin.on_page_content(rendered, page=page, config={}, files=None)
+    soup = BeautifulSoup(out, "html.parser")
+
+    host = soup.find("div", class_="animated-mermaid-host")
+    assert host is not None
+    assert host.get("data-flow-id") == "valid"
+    script = host.find("script", attrs={"type": "application/json"})
+    assert script is not None
+    payload = json.loads(script.string)
+    assert payload["flow"]["id"] == "valid"
+    assert [s["edge"] for s in payload["flow"]["steps"]] == ["e1", "e2"]
+
+
+def test_on_page_content_passthrough_without_flows() -> None:
+    plugin = AnimatedMermaidPlugin()
+    page = _page()
+    rendered = '<pre class="mermaid">flowchart LR\n  a --&gt; b</pre>'
+    out = plugin.on_page_content(rendered, page=page, config={}, files=None)
+    assert out == rendered
 
 
 def test_realistic_initialize_example_passes_validation() -> None:
