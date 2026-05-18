@@ -48,9 +48,18 @@ animated_mermaid = "mkdocs_animated_mermaid.plugin:AnimatedMermaidPlugin"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mkdocs_animated_mermaid"]
+artifacts = [
+  "src/mkdocs_animated_mermaid/assets/animated-mermaid.css",
+  "src/mkdocs_animated_mermaid/assets/animated-mermaid.js",
+]
 
-[tool.hatch.build.targets.wheel.shared-data]
-"src/mkdocs_animated_mermaid/assets" = "mkdocs_animated_mermaid/assets"
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "client", "docs", "DESIGN.md", "README.md", "CHANGELOG.md", "LICENSE", "mkdocs.yml"]
+exclude = [
+  "client/node_modules",
+  "site",
+  ".venv",
+]
 
 [tool.ruff]
 line-length = 100

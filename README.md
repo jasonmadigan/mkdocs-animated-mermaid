@@ -1,77 +1,187 @@
 # mkdocs-animated-mermaid
 
-An mkdocs plugin that turns mermaid flowcharts into step-through animated diagrams. Step metadata lives inside the mermaid block as comments, so the source still renders as a normal mermaid diagram on GitHub and anywhere else.
+An mkdocs plugin that turns mermaid flowcharts into step-through animated diagrams.
 
-Status: design only, no implementation yet. See [DESIGN.md](./DESIGN.md).
+Step metadata lives inside the mermaid block as `%%` comments, so the source still renders as a normal mermaid diagram on GitHub, in IDEs, and anywhere else mermaid is supported.
 
 ## What you get
 
-- Animated step-through playback for mermaid flowcharts.
-- Play / pause / restart / speed / loop, plus a clickable step list and detail panel.
-- One source of truth: mermaid block with embedded YAML metadata in `%%` comments.
-- Works inside mkdocs-material's existing mermaid pipeline. No fork, no replacement.
-- The diagram source remains valid mermaid, so it renders statically on GitHub.
+- Step-by-step playback for flowcharts (play, pause, restart, prev, next, speed, loop).
+- One source of truth: a mermaid block with embedded YAML metadata.
+- Detail panel per step, sourced from `#step-{id}` markdown sections on the same page.
+- Theming via CSS custom properties. Works with mkdocs-material light and dark.
+- Build-time validation: missing edge IDs, missing nodes, duplicate flow IDs, schema errors all fail the build with a line number.
 
-## How it works
+## Installation
 
+```bash
+pip install git+https://github.com/jasonmadigan/mkdocs-animated-mermaid
+```
+
+Register the plugin in `mkdocs.yml`:
+
+```yaml
+plugins:
+  - animated_mermaid
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+```
+
+`attr_list` is required so per-step detail headings get `id="step-N"` anchors.
+
+## Authoring a flow
+
+A flow is a mermaid `flowchart` with user-assigned edge IDs (mermaid >= 11.6) and a `%% flow:` YAML block. Per-step detail lives in markdown sections below the diagram.
+
+````markdown
 ```mermaid
 flowchart LR
 %% flow:
 %%   id: example
 %%   title: Example
+%%   description: Client to server round trip.
+%%   defaultStepMs: 1500
 %%   steps:
 %%     - id: 1
 %%       edge: e1
-%%       title: Request
-%%       summary: Client makes a request.
+%%       kind: request
+%%       title: Client requests
+%%       summary: Client sends a request.
 %%     - id: 2
 %%       edge: e2
 %%       kind: response
-%%       title: Response
-%%       summary: Server replies.
+%%       title: Server responds
+%%       summary: Server returns a result.
     client[Client]
     server[Server]
     client e1@--> server
     server e2@-.-> client
 ```
 
-On GitHub: a normal mermaid flowchart.
+### Step 1: Client requests { #step-1 }
 
-On a docs site using this plugin: the same diagram, with playback controls, step navigation, and a detail panel. One edge animates at a time, in step order.
-
-## Quickstart (when implemented)
-
-```bash
-pip install git+https://github.com/jasonmadigan/mkdocs-animated-mermaid
+```http
+POST /api
+Authorization: Bearer ...
 ```
 
-```yaml
-# mkdocs.yml
-plugins:
-  - animated_mermaid
+### Step 2: Server responds { #step-2 }
+
+```http
+HTTP 200
+Content-Type: application/json
+```
+````
+
+On GitHub: a normal mermaid diagram with the detail rendered as headings beneath it.
+
+On a site using this plugin: the diagram is wrapped in a host element with a playback sidebar, a step list, and a detail panel populated from the `#step-{id}` sections.
+
+## Schema reference
+
+A flow block has one top-level key, `flow`. The plugin parses the YAML out of `%%` lines and validates it.
+
+### Flow
+
+| Field           | Type    | Required | Description                                    |
+|-|-|-|-|
+| `id`            | string  | yes      | URL-safe slug. Unique on the page.             |
+| `title`         | string  | yes      | Sidebar header.                                |
+| `description`   | string  | no       | One-line description.                          |
+| `defaultStepMs` | integer | no       | Default per-step duration (ms). Default 1500. |
+| `steps`         | list    | yes      | Ordered list of step objects.                  |
+
+### Step
+
+| Field            | Type         | Required | Description                                                            |
+|-|-|-|-|
+| `id`             | integer      | yes      | 1-based. Strictly sequential.                                          |
+| `edge`           | string       | yes      | Matches an edge ID declared with `src eN@--> dst`.                     |
+| `title`          | string       | yes      | Shown in the step list.                                                |
+| `summary`        | string       | yes      | One or two sentences. Plain text.                                      |
+| `detailRef`      | string       | no       | Anchor id of the detail section. Defaults to `step-{id}`.              |
+| `highlightNodes` | list[string] | no       | Node IDs to light up alongside the edge endpoints.                     |
+| `stepMs`         | integer      | no       | Overrides `defaultStepMs` for this step.                               |
+| `kind`           | enum         | no       | One of `request`, `response`, `internal`, `reject`. Defaults `request`. |
+
+`kind` drives edge styling: `response` is dashed, `internal` is dotted, `reject` paints the edge red.
+
+## Theming
+
+The plugin ships generic colours. Consumers override them with CSS custom properties on `.animated-mermaid-host`:
+
+```css
+.animated-mermaid-host {
+  --am-edge-default: #4fc3f7;
+  --am-edge-response: #78909c;
+  --am-edge-internal: #b39ddb;
+  --am-edge-reject: #ef5350;
+  --am-active-glow: rgba(102, 187, 106, 0.55);
+  --am-dimmed-opacity: 0.25;
+}
 ```
 
-Then write flows as shown above. See `docs/examples/` for full examples.
+Inside `[data-md-color-scheme="slate"]` (mkdocs-material's dark scheme) the same properties can be overridden separately. The demo site (`docs/stylesheets/animated-mermaid-demo.css`) shows the pattern.
 
-## Design
+## Keyboard shortcuts
 
-The full design document is in [DESIGN.md](./DESIGN.md). It covers the source format, plugin lifecycle, client behaviour, validation rules, and implementation plan.
+Bound when the host or one of its descendants has focus:
 
-## Project layout
+- `Space`: toggle play.
+- `ArrowRight`: next step.
+- `ArrowLeft`: previous step.
+- `R`: restart.
 
-```
-src/mkdocs_animated_mermaid/   # Python plugin source
-client/                        # TypeScript client source
-docs/                          # demo site (also serves as project docs)
-tests/                         # pytest suite
-DESIGN.md                      # comprehensive design
-README.md                      # this file
-```
+## How it works
+
+Three layers.
+
+1. **Source**: a mermaid block with `%%` metadata. mermaid strips the `%%` lines before rendering, so the static diagram is unchanged.
+2. **Plugin** (Python, build time): parses the metadata, validates it, and wraps the rendered mermaid node in a host `<div>` with a sidecar `<script type="application/json">` payload.
+3. **Client** (TypeScript, runtime): waits for mermaid.js to insert the SVG via `MutationObserver`, then builds the sidebar, hooks up controls, and animates edges through the Web Animations API.
+
+The plugin does not render the diagram. Mermaid.js still owns rendering. The client only decorates the resulting SVG.
+
+For the full design see [DESIGN.md](./DESIGN.md).
 
 ## Development
 
-Not started yet. Implementation plan is in [DESIGN.md](./DESIGN.md) under "Implementation plan".
+Python:
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest
+.venv/bin/ruff check src tests
+.venv/bin/mypy src
+.venv/bin/mkdocs serve
+```
+
+Client (TypeScript bundle):
+
+```bash
+cd client
+npm install
+npm run typecheck
+npm test
+npm run build
+```
+
+`npm run build` writes the bundled JS and CSS into `src/mkdocs_animated_mermaid/assets/`. Those files are gitignored; the wheel build re-runs the client build first (see the release workflow).
+
+## Constraints
+
+- Requires mermaid >= 11.6 for user-assigned edge IDs.
+- Requires `pymdownx.superfences` with mermaid `custom_fences`.
+- Tested with mkdocs-material >= 9.5.
 
 ## Licence
 
-TBD.
+MIT. See [LICENSE](./LICENSE).
