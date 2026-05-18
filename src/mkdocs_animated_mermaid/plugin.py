@@ -168,6 +168,10 @@ def _block_summary(block: MermaidBlock) -> dict[str, Any]:
         "end_line": block.end_line,
         "edge_ids": list(block.edge_ids),
         "node_ids": list(block.node_ids),
+        "edge_endpoints": {
+            eid: {"src": src, "dst": dst}
+            for eid, (src, dst) in block.edge_endpoints.items()
+        },
     }
 
 

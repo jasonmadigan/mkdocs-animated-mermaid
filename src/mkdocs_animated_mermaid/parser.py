@@ -39,6 +39,7 @@ class MermaidBlock:
     meta_yaml: str  # %%-stripped yaml document, "" if none present
     node_ids: list[str] = field(default_factory=list)
     edge_ids: list[str] = field(default_factory=list)
+    edge_endpoints: dict[str, tuple[str, str]] = field(default_factory=dict)
 
     @property
     def is_animated(self) -> bool:
@@ -87,6 +88,7 @@ def find_mermaid_blocks(markdown: str) -> list[MermaidBlock]:
             )
             block.node_ids = _extract_node_ids(body)
             block.edge_ids = _extract_edge_ids(body)
+            block.edge_endpoints = _extract_edge_endpoints(body)
             blocks.append(block)
 
         i = j + 1
@@ -174,3 +176,39 @@ def _extract_edge_ids(body_lines: list[str]) -> list[str]:
                 seen.append(eid)
                 seen_set.add(eid)
     return seen
+
+
+# matches a full single-edge declaration with a user-assigned id:
+#   "<src> <eid>@<arrow> <dst>"
+# src and dst are leading identifiers (optionally followed by shape syntax).
+# arrow tokens include --> -.-> ==> --x --o <-- and variants.
+_EDGE_DECL = re.compile(
+    r"""
+    (?P<src>[A-Za-z_][A-Za-z0-9_]*)            # source id
+    (?:\s*[\[\(\{][^\]\)\}]*[\]\)\}])?         # optional shape on src
+    \s+
+    (?P<eid>[A-Za-z_][A-Za-z0-9_]*)@           # user-assigned edge id
+    (?:[-=.~<>]|--?|==|\.-|x|o)+               # arrow body, very loose
+    \s*
+    (?:\|[^|]*\|\s*)?                          # optional |label|
+    (?P<dst>[A-Za-z_][A-Za-z0-9_]*)            # destination id
+    """,
+    re.VERBOSE,
+)
+
+
+def _extract_edge_endpoints(body_lines: list[str]) -> dict[str, tuple[str, str]]:
+    """Return ``{edge_id: (src, dst)}`` for every user-assigned edge.
+
+    The match is conservative: it only registers edges that follow the
+    ``src eid@<arrow> dst`` shape on a single line, which is the form mermaid
+    v11.6 requires for user-assigned edge ids anyway.
+    """
+    out: dict[str, tuple[str, str]] = {}
+    for raw in body_lines:
+        if _META_LINE.match(raw):
+            continue
+        for m in _EDGE_DECL.finditer(raw):
+            eid = m.group("eid")
+            out.setdefault(eid, (m.group("src"), m.group("dst")))
+    return out

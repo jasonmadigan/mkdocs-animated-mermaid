@@ -59,6 +59,10 @@ def test_stores_parsed_flow_on_page_meta(valid_markdown: str) -> None:
     block_payload = flows[0]["block"]
     assert block_payload["edge_ids"] == ["e1", "e2"]
     assert block_payload["node_ids"] == ["client", "server"]
+    assert block_payload["edge_endpoints"] == {
+        "e1": {"src": "client", "dst": "server"},
+        "e2": {"src": "server", "dst": "client"},
+    }
 
 
 def test_pages_without_animated_blocks_are_passthrough() -> None:

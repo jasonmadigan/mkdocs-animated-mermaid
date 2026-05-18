@@ -210,6 +210,41 @@ def test_realistic_initialize_example_extracts_five_edges() -> None:
     assert blocks[0].node_ids == ["client", "envoy", "router", "broker"]
 
 
+def test_extracts_edge_endpoints_per_edge() -> None:
+    md = textwrap.dedent(
+        """\
+        ```mermaid
+        flowchart LR
+        %% flow:
+        %%   id: ex
+        %%   title: T
+        %%   steps:
+        %%     - id: 1
+        %%       edge: e1
+        %%       title: T
+        %%       summary: S
+            client[Client]
+            envoy[Envoy]
+            router[Router]
+            broker[Broker]
+
+            client e1@--> envoy
+            envoy e2@--> router
+            router e3@-.-> envoy
+            envoy e4@--> broker
+            broker e5@-.-> client
+        ```
+        """
+    )
+    blocks = find_mermaid_blocks(md)
+    ep = blocks[0].edge_endpoints
+    assert ep["e1"] == ("client", "envoy")
+    assert ep["e2"] == ("envoy", "router")
+    assert ep["e3"] == ("router", "envoy")
+    assert ep["e4"] == ("envoy", "broker")
+    assert ep["e5"] == ("broker", "client")
+
+
 def test_tilde_fence_marker_supported() -> None:
     md = textwrap.dedent(
         """\
