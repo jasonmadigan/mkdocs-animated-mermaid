@@ -1,0 +1,49 @@
+site_name: mkdocs-animated-mermaid
+site_description: An mkdocs plugin for step-through animated mermaid flowcharts.
+site_url: https://jasonmadigan.github.io/mkdocs-animated-mermaid/
+repo_url: https://github.com/jasonmadigan/mkdocs-animated-mermaid
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - toc:
+      permalink: true
+
+plugins:
+  - search
+  - animated_mermaid
+
+nav:
+  - Home: index.md
+  - Examples:
+      - Initialize: examples/initialize.md
+      - Tools/List: examples/tools-list.md
+      - Tools/Call: examples/tools-call.md
+      - Auth (OAuth): examples/auth.md
+      - Server Registration: examples/registration.md
+  - Design: design.md

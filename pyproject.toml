@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mkdocs-animated-mermaid"
+version = "0.1.0a0"
+description = "An mkdocs plugin for step-through animated mermaid flowcharts."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Jason Madigan", email = "jason@jasonmadigan.com" }]
+keywords = ["mkdocs", "mermaid", "diagrams", "animation", "flowchart"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: MkDocs",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "mkdocs>=1.5",
+    "pydantic>=2.0",
+    "PyYAML>=6.0",
+    "beautifulsoup4>=4.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "mkdocs-material>=9.5",
+    "types-PyYAML",
+    "types-beautifulsoup4",
+]
+
+[project.urls]
+Homepage = "https://github.com/jasonmadigan/mkdocs-animated-mermaid"
+Issues = "https://github.com/jasonmadigan/mkdocs-animated-mermaid/issues"
+Source = "https://github.com/jasonmadigan/mkdocs-animated-mermaid"
+
+[project.entry-points."mkdocs.plugins"]
+animated_mermaid = "mkdocs_animated_mermaid.plugin:AnimatedMermaidPlugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mkdocs_animated_mermaid"]
+
+[tool.hatch.build.targets.wheel.shared-data]
+"src/mkdocs_animated_mermaid/assets" = "mkdocs_animated_mermaid/assets"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.mypy]
+strict = true
+python_version = "3.10"

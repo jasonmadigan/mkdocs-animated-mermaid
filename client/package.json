@@ -1,0 +1,17 @@
+{
+  "name": "mkdocs-animated-mermaid-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser-side client for mkdocs-animated-mermaid. Built to ../src/mkdocs_animated_mermaid/assets/.",
+  "type": "module",
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "watch": "node esbuild.config.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "esbuild": "^0.21.0",
+    "typescript": "^5.4.0"
+  }
+}
