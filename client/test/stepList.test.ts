@@ -166,3 +166,97 @@ describe("stepList rendering", () => {
     expect(item.getAttribute("tabindex")).toBe("0");
   });
 });
+
+describe("stepList scroll affordance", () => {
+  it("adds is-scrollable when content overflows", () => {
+    const pb = new Playback(makeFlow());
+    const { root, update } = buildStepList(pb);
+    document.body.appendChild(root);
+
+    // simulate overflow: scrollHeight > clientHeight
+    Object.defineProperty(root, "scrollHeight", { value: 400, configurable: true });
+    Object.defineProperty(root, "clientHeight", { value: 200, configurable: true });
+    Object.defineProperty(root, "scrollTop", { value: 0, writable: true, configurable: true });
+
+    update();
+    expect(root.classList.contains("is-scrollable")).toBe(true);
+  });
+
+  it("does not add is-scrollable when content fits", () => {
+    const pb = new Playback(makeFlow(2));
+    const { root, update } = buildStepList(pb);
+    document.body.appendChild(root);
+
+    // no overflow: scrollHeight equals clientHeight
+    Object.defineProperty(root, "scrollHeight", { value: 200, configurable: true });
+    Object.defineProperty(root, "clientHeight", { value: 200, configurable: true });
+    Object.defineProperty(root, "scrollTop", { value: 0, writable: true, configurable: true });
+
+    update();
+    expect(root.classList.contains("is-scrollable")).toBe(false);
+  });
+
+  it("removes is-scrollable when scrolled to bottom", () => {
+    const pb = new Playback(makeFlow());
+    const { root, update } = buildStepList(pb);
+    document.body.appendChild(root);
+
+    Object.defineProperty(root, "scrollHeight", { value: 400, configurable: true });
+    Object.defineProperty(root, "clientHeight", { value: 200, configurable: true });
+    Object.defineProperty(root, "scrollTop", { value: 200, writable: true, configurable: true });
+
+    update();
+    expect(root.classList.contains("is-scrollable")).toBe(false);
+  });
+
+  it("restores is-scrollable when scrolled back up from bottom", () => {
+    const pb = new Playback(makeFlow());
+    const { root, update } = buildStepList(pb);
+    document.body.appendChild(root);
+
+    Object.defineProperty(root, "scrollHeight", { value: 400, configurable: true });
+    Object.defineProperty(root, "clientHeight", { value: 200, configurable: true });
+    Object.defineProperty(root, "scrollTop", { value: 200, writable: true, configurable: true });
+
+    update();
+    expect(root.classList.contains("is-scrollable")).toBe(false);
+
+    // scroll back up
+    Object.defineProperty(root, "scrollTop", { value: 50, writable: true, configurable: true });
+    update();
+    expect(root.classList.contains("is-scrollable")).toBe(true);
+  });
+
+  it("responds to scroll events", () => {
+    const pb = new Playback(makeFlow());
+    const { root } = buildStepList(pb);
+    document.body.appendChild(root);
+
+    Object.defineProperty(root, "scrollHeight", { value: 400, configurable: true });
+    Object.defineProperty(root, "clientHeight", { value: 200, configurable: true });
+    Object.defineProperty(root, "scrollTop", { value: 0, writable: true, configurable: true });
+
+    // trigger the scroll event to pick up the overflow
+    root.dispatchEvent(new Event("scroll"));
+    expect(root.classList.contains("is-scrollable")).toBe(true);
+
+    // scroll to bottom
+    Object.defineProperty(root, "scrollTop", { value: 200, writable: true, configurable: true });
+    root.dispatchEvent(new Event("scroll"));
+    expect(root.classList.contains("is-scrollable")).toBe(false);
+  });
+
+  it("tolerates near-bottom scroll position within threshold", () => {
+    const pb = new Playback(makeFlow());
+    const { root, update } = buildStepList(pb);
+    document.body.appendChild(root);
+
+    Object.defineProperty(root, "scrollHeight", { value: 400, configurable: true });
+    Object.defineProperty(root, "clientHeight", { value: 200, configurable: true });
+    // 2px from the bottom - should count as "at bottom"
+    Object.defineProperty(root, "scrollTop", { value: 198, writable: true, configurable: true });
+
+    update();
+    expect(root.classList.contains("is-scrollable")).toBe(false);
+  });
+});

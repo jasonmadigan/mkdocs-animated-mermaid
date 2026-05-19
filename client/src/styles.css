@@ -337,6 +337,23 @@
   display: none;
 }
 
+.am-steplist {
+  position: relative;
+}
+
+.am-steplist.is-scrollable::after {
+  content: "";
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 40px;
+  margin-top: -40px;
+  background: linear-gradient(to bottom, transparent, var(--am-surface));
+  pointer-events: none;
+  border-radius: 0 0 0.375rem 0.375rem;
+  flex-shrink: 0;
+}
+
 .am-step {
   display: flex;
   align-items: flex-start;
