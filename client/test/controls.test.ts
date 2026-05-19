@@ -28,12 +28,12 @@ describe("controls rendering", () => {
     expect(buttons.length).toBe(6);
   });
 
-  it("play button uses aria-label for accessible name", () => {
+  it("play button uses aria-label with shortcut hint", () => {
     const pb = new Playback(makeFlow());
     const { root } = buildControls(pb);
     document.body.appendChild(root);
     const play = root.querySelector(".am-play") as HTMLButtonElement;
-    expect(play.getAttribute("aria-label")).toBe("Play");
+    expect(play.getAttribute("aria-label")).toBe("Play (Space)");
   });
 
   it("play button contains an svg icon, not text", () => {
@@ -49,13 +49,13 @@ describe("controls rendering", () => {
     expect(textNodes.length).toBe(0);
   });
 
-  it("navigation buttons use aria-label", () => {
+  it("navigation buttons use aria-label with shortcut hints", () => {
     const pb = new Playback(makeFlow());
     const { root } = buildControls(pb);
     document.body.appendChild(root);
-    expect(root.querySelector(".am-restart")?.getAttribute("aria-label")).toBe("Restart");
-    expect(root.querySelector(".am-prev")?.getAttribute("aria-label")).toBe("Previous");
-    expect(root.querySelector(".am-next")?.getAttribute("aria-label")).toBe("Next");
+    expect(root.querySelector(".am-restart")?.getAttribute("aria-label")).toBe("Restart (R)");
+    expect(root.querySelector(".am-prev")?.getAttribute("aria-label")).toBe("Previous (Left arrow)");
+    expect(root.querySelector(".am-next")?.getAttribute("aria-label")).toBe("Next (Right arrow)");
   });
 
   it("navigation buttons contain svg icons", () => {
@@ -76,12 +76,12 @@ describe("controls rendering", () => {
     expect(speed.textContent).toBe("1x");
   });
 
-  it("loop button uses aria-label", () => {
+  it("loop button uses aria-label with shortcut hint", () => {
     const pb = new Playback(makeFlow());
     const { root } = buildControls(pb);
     document.body.appendChild(root);
     const loop = root.querySelector(".am-loop") as HTMLButtonElement;
-    expect(loop.getAttribute("aria-label")).toBe("Loop");
+    expect(loop.getAttribute("aria-label")).toBe("Loop (L)");
   });
 
   it("play button has am-btn-primary class", () => {
@@ -102,6 +102,17 @@ describe("controls rendering", () => {
     }
   });
 
+  it("all buttons have title attributes with shortcut hints", () => {
+    const pb = new Playback(makeFlow());
+    const { root } = buildControls(pb);
+    document.body.appendChild(root);
+    expect(root.querySelector(".am-restart")?.getAttribute("title")).toBe("Restart (R)");
+    expect(root.querySelector(".am-prev")?.getAttribute("title")).toBe("Previous (Left arrow)");
+    expect(root.querySelector(".am-play")?.getAttribute("title")).toBe("Play (Space)");
+    expect(root.querySelector(".am-next")?.getAttribute("title")).toBe("Next (Right arrow)");
+    expect(root.querySelector(".am-loop")?.getAttribute("title")).toBe("Loop (L)");
+  });
+
   it("speed and loop buttons have am-btn-toggle class", () => {
     const pb = new Playback(makeFlow());
     const { root } = buildControls(pb);
@@ -114,15 +125,30 @@ describe("controls rendering", () => {
 });
 
 describe("controls update", () => {
-  it("toggles play icon to pause on play state", () => {
+  it("toggles play label and title to pause on play state", () => {
     const pb = new Playback(makeFlow());
     const { root, update } = buildControls(pb);
     document.body.appendChild(root);
     pb.play();
     update();
     const play = root.querySelector(".am-play") as HTMLButtonElement;
-    expect(play.getAttribute("aria-label")).toBe("Pause");
+    expect(play.getAttribute("aria-label")).toBe("Pause (Space)");
+    expect(play.getAttribute("title")).toBe("Pause (Space)");
     expect(play.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("restores play label and title on pause state", () => {
+    const pb = new Playback(makeFlow());
+    const { root, update } = buildControls(pb);
+    document.body.appendChild(root);
+    pb.play();
+    update();
+    pb.pause();
+    update();
+    const play = root.querySelector(".am-play") as HTMLButtonElement;
+    expect(play.getAttribute("aria-label")).toBe("Play (Space)");
+    expect(play.getAttribute("title")).toBe("Play (Space)");
+    expect(play.getAttribute("aria-pressed")).toBe("false");
   });
 
   it("speed button updates text on cycle", () => {
