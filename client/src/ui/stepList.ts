@@ -46,6 +46,7 @@ export function buildStepList(pb: Playback): StepListHandle {
     items.forEach((li, idx) => {
       li.classList.toggle("is-active", idx === pb.index);
       li.classList.toggle("is-past", idx < pb.index);
+      li.classList.toggle("is-visited", idx < pb.index);
     });
   }
 
