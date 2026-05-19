@@ -137,3 +137,79 @@ describe("Controller", () => {
     expect(nodeC.classList.contains("is-dimmed")).toBe(true);
   });
 });
+
+// mermaid v11 prefixes element ids with "mermaid-{timestamp}-".
+// verify the controller resolves edges and nodes through the prefix.
+function makePrefixedMermaidSvg(): { host: HTMLElement; svg: SVGSVGElement } {
+  const host = document.createElement("div");
+  host.className = "animated-mermaid-host";
+  const mermaid = document.createElement("div");
+  mermaid.className = "mermaid";
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg") as SVGSVGElement;
+
+  const prefix = "mermaid-1779183103911";
+
+  // edges with prefixed ids
+  const path1 = document.createElementNS(svgNS, "path");
+  path1.setAttribute("id", `${prefix}-e1`);
+  path1.setAttribute("class", "flowchart-link");
+  const path2 = document.createElementNS(svgNS, "path");
+  path2.setAttribute("id", `${prefix}-e2`);
+  path2.setAttribute("class", "flowchart-link");
+  svg.appendChild(path1);
+  svg.appendChild(path2);
+
+  // nodes with prefixed flowchart ids (no data-id)
+  const nodeA = document.createElementNS(svgNS, "g");
+  nodeA.setAttribute("class", "node default");
+  nodeA.setAttribute("id", `${prefix}-flowchart-a-0`);
+  const nodeB = document.createElementNS(svgNS, "g");
+  nodeB.setAttribute("class", "node default");
+  nodeB.setAttribute("id", `${prefix}-flowchart-b-1`);
+  svg.appendChild(nodeA);
+  svg.appendChild(nodeB);
+
+  mermaid.appendChild(svg);
+  host.appendChild(mermaid);
+  document.body.appendChild(host);
+  return { host, svg };
+}
+
+describe("Controller with mermaid-prefixed ids", () => {
+  it("highlights edges by suffix match", () => {
+    const { host, svg } = makePrefixedMermaidSvg();
+    new Controller(host, svg, buildPayload());
+    const active = svg.querySelector("path.is-active-edge");
+    expect(active).not.toBeNull();
+    expect(active?.getAttribute("id")).toContain("e1");
+  });
+
+  it("resolves node ids through flowchart prefix", () => {
+    const { host, svg } = makePrefixedMermaidSvg();
+    new Controller(host, svg, buildPayload());
+    const activeNodes = svg.querySelectorAll("g.node.is-active");
+    expect(activeNodes.length).toBe(2);
+    const dimmedNodes = svg.querySelectorAll("g.node.is-dimmed");
+    expect(dimmedNodes.length).toBe(0);
+  });
+
+  it("step navigation works with prefixed ids", () => {
+    const { host, svg } = makePrefixedMermaidSvg();
+    new Controller(host, svg, buildPayload());
+    host.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+    const active = svg.querySelector("path.is-active-edge");
+    expect(active?.getAttribute("id")).toContain("e2");
+  });
+
+  it("dims inactive nodes with prefixed ids", () => {
+    const { host, svg } = makePrefixedMermaidSvg();
+    const svgNS = "http://www.w3.org/2000/svg";
+    const nodeC = document.createElementNS(svgNS, "g");
+    nodeC.setAttribute("class", "node default");
+    nodeC.setAttribute("id", "mermaid-1779183103911-flowchart-c-2");
+    svg.appendChild(nodeC);
+    new Controller(host, svg, buildPayload());
+    expect(nodeC.classList.contains("is-dimmed")).toBe(true);
+  });
+});

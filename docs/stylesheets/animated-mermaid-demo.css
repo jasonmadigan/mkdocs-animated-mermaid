@@ -15,3 +15,19 @@
   --am-edge-internal: #c4b5fd;
   --am-edge-reject: #ef5350;
 }
+
+/* full-width layout when both sidebars hidden */
+.md-main__inner.md-grid:has(> .md-sidebar--primary[hidden]):has(> .md-sidebar--secondary[hidden]) {
+  max-width: none;
+  padding: 0 1rem;
+}
+
+/* standalone pages: remove outer margin, keep border as container.
+   hide the page heading so the diagram fills the viewport. */
+.md-main__inner.md-grid:has(> .md-sidebar--primary[hidden]) .animated-mermaid-host {
+  margin: 0;
+}
+
+.md-main__inner.md-grid:has(> .md-sidebar--primary[hidden]) .md-content__inner > h1 {
+  display: none;
+}

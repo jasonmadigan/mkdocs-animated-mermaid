@@ -1,4 +1,5 @@
 import { Playback } from "./playback.js";
+import { showAnnotation, hideAnnotation } from "./svg/annotations.js";
 import { applyStep, resetSvg } from "./svg/decorate.js";
 import type { BlockMeta, Payload, StepDetails } from "./types.js";
 import { buildSidebar } from "./ui/sidebar.js";
@@ -16,6 +17,9 @@ export class Controller {
   private layout: HTMLElement;
   private diagramWrap: HTMLElement;
   private sidebar: ReturnType<typeof buildSidebar>;
+  private activeEdge: SVGPathElement | null = null;
+  private activeTitle = "";
+  private activeSummary = "";
 
   constructor(host: HTMLElement, svg: SVGSVGElement, payload: Payload) {
     this.host = host;
@@ -46,6 +50,9 @@ export class Controller {
     this.pb.onChange(() => this.handleChange());
     this.bindKeys();
 
+    // reposition annotations on resize
+    window.addEventListener("resize", () => this.repositionAnnotation());
+
     // initial render: show step 0 in dim state.
     resetSvg(this.svg);
     this.handleChange();
@@ -74,6 +81,15 @@ export class Controller {
         // ignore
       }
       this.currentAnim = null;
+    }
+
+    // edge annotation
+    hideAnnotation(this.diagramWrap);
+    this.activeEdge = edge;
+    this.activeTitle = step.title;
+    this.activeSummary = step.summary;
+    if (edge) {
+      showAnnotation(this.diagramWrap, this.svg, edge, step.title, step.summary);
     }
 
     if (!edge) {
@@ -121,6 +137,12 @@ export class Controller {
       if (gen !== this.pb.generation) return;
       this.pb.next(true);
     }, duration);
+  }
+
+  private repositionAnnotation(): void {
+    if (!this.activeEdge) return;
+    hideAnnotation(this.diagramWrap);
+    showAnnotation(this.diagramWrap, this.svg, this.activeEdge, this.activeTitle, this.activeSummary);
   }
 
   private bindKeys(): void {

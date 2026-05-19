@@ -16,6 +16,14 @@ const KIND_TO_CLASS: Record<string, string> = {
   reject: CLS_EDGE_REJECT,
 };
 
+// maps edge kind to the css custom property holding its stroke colour
+const KIND_TO_VAR: Record<string, string> = {
+  request: "--am-edge-default",
+  response: "--am-edge-response",
+  internal: "--am-edge-internal",
+  reject: "--am-edge-reject",
+};
+
 const ALL_EDGE_KIND_CLASSES = [
   CLS_EDGE_REQUEST,
   CLS_EDGE_RESPONSE,
@@ -24,12 +32,18 @@ const ALL_EDGE_KIND_CLASSES = [
 ];
 
 export function findEdgePath(svg: SVGSVGElement, edgeId: string): SVGPathElement | null {
-  // mermaid v11+ uses path[id="<edgeId>"] for user-assigned edge ids.
+  // exact match first (simple ids without mermaid prefix)
   const direct = svg.querySelector<SVGPathElement>(`path#${cssEscape(edgeId)}`);
-  if (direct) {
-    return direct;
+  if (direct) return direct;
+
+  // mermaid v11 prefixes ids with a dynamic timestamp: "mermaid-NNNN-e1".
+  // match any path whose id ends with "-{edgeId}".
+  for (const p of svg.querySelectorAll<SVGPathElement>("path.flowchart-link")) {
+    const id = p.getAttribute("id");
+    if (id && (id === edgeId || id.endsWith(`-${edgeId}`))) return p;
   }
-  // some mermaid versions wrap the path inside a group prefixed with the id.
+
+  // wrapped in a group (older mermaid versions)
   const wrap = svg.querySelector<SVGPathElement>(
     `g[id^="L_"][id*="${cssEscape(edgeId)}"] path.flowchart-link`,
   );
@@ -37,17 +51,25 @@ export function findEdgePath(svg: SVGSVGElement, edgeId: string): SVGPathElement
 }
 
 export function findNodeGroup(svg: SVGSVGElement, nodeId: string): SVGGElement | null {
-  // mermaid stores node ids on group elements as either data-id or id="flowchart-<id>".
   const byData = svg.querySelector<SVGGElement>(`g[data-id="${cssEscape(nodeId)}"]`);
   if (byData) return byData;
-  const byClass = svg.querySelector<SVGGElement>(`g.node[id*="${cssEscape(nodeId)}"]`);
-  return byClass ?? null;
+
+  // mermaid v11 uses id="mermaid-NNNN-flowchart-{nodeId}-{idx}".
+  // match any g.node whose id contains "flowchart-{nodeId}-".
+  const escaped = cssEscape(nodeId);
+  const byId = svg.querySelector<SVGGElement>(`g.node[id$="-flowchart-${escaped}-0"]`)
+    ?? svg.querySelector<SVGGElement>(`g.node[id*="-flowchart-${escaped}-"]`)
+    ?? svg.querySelector<SVGGElement>(`g.node[id*="flowchart-${escaped}-"]`)
+    ?? svg.querySelector<SVGGElement>(`g.node[id*="${escaped}"]`);
+  return byId ?? null;
 }
 
 export function resetSvg(svg: SVGSVGElement): void {
   for (const edge of svg.querySelectorAll<SVGPathElement>("path.flowchart-link, g.edgePaths path")) {
     edge.classList.remove(CLS_ACTIVE_EDGE, ...ALL_EDGE_KIND_CLASSES);
     edge.style.removeProperty("opacity");
+    edge.style.removeProperty("stroke");
+    edge.style.removeProperty("stroke-width");
     edge.style.removeProperty("stroke-dasharray");
     edge.style.removeProperty("stroke-dashoffset");
   }
@@ -63,10 +85,13 @@ export function applyStep(
 ): SVGPathElement | null {
   resetSvg(svg);
 
-  const kindCls = KIND_TO_CLASS[step.kind ?? "request"] ?? CLS_EDGE_REQUEST;
+  const kind = step.kind ?? "request";
+  const kindCls = KIND_TO_CLASS[kind] ?? CLS_EDGE_REQUEST;
   const edge = findEdgePath(svg, step.edge);
   if (edge) {
     edge.classList.add(CLS_ACTIVE_EDGE, kindCls);
+    // inline styles override mermaid's internal <style> tag
+    applyEdgeStroke(svg, edge, kind);
   }
 
   // determine which nodes light up: endpoints of the active edge + any
@@ -93,14 +118,55 @@ export function applyStep(
 export function resolveNodeId(g: SVGGElement): string | null {
   const data = g.getAttribute("data-id");
   if (data) return data;
-  // mermaid uses id="flowchart-<nodeId>-<idx>" on .node groups.
+  // mermaid uses id="flowchart-{nodeId}-{idx}" or with a prefix
+  // "mermaid-NNNN-flowchart-{nodeId}-{idx}". extract the nodeId portion.
   const id = g.getAttribute("id");
-  if (id && id.startsWith("flowchart-")) {
-    const parts = id.slice("flowchart-".length).split("-");
-    parts.pop();
+  if (!id) return null;
+  const fcIdx = id.indexOf("flowchart-");
+  if (fcIdx !== -1) {
+    const after = id.slice(fcIdx + "flowchart-".length);
+    const parts = after.split("-");
+    parts.pop(); // drop the trailing index
     return parts.join("-") || null;
   }
   return id;
+}
+
+// resolve stroke colour from css custom properties on the host element
+// and apply as inline style so it beats mermaid's internal <style>.
+function applyEdgeStroke(svg: SVGSVGElement, edge: SVGPathElement, kind: string): void {
+  const varName = KIND_TO_VAR[kind] ?? "--am-edge-default";
+  const host = svg.closest(".animated-mermaid-host");
+  let colour = "";
+  if (host) {
+    colour = getComputedStyle(host).getPropertyValue(varName).trim();
+    if (colour) edge.style.stroke = colour;
+  }
+  edge.style.strokeWidth = "3px";
+
+  // style arrowhead markers referenced by this edge
+  const markerEnd = edge.getAttribute("marker-end");
+  if (markerEnd) {
+    const marker = resolveMarker(svg, markerEnd);
+    if (marker) {
+      if (colour) marker.style.fill = colour;
+      marker.setAttribute("markerWidth", "12");
+      marker.setAttribute("markerHeight", "12");
+      // clear mermaid's stroke on the marker path so fill shows cleanly
+      const mp = marker.querySelector("path");
+      if (mp) {
+        mp.style.stroke = "none";
+        if (colour) mp.style.fill = colour;
+      }
+    }
+  }
+}
+
+function resolveMarker(svg: SVGSVGElement, ref: string): SVGMarkerElement | null {
+  // marker-end is typically "url(#mermaid-xxx-flowchart-v2-pointEnd)"
+  const match = ref.match(/url\(#(.+?)\)/);
+  if (!match) return null;
+  return svg.querySelector<SVGMarkerElement>(`#${CSS.escape(match[1])}`);
 }
 
 export function cssEscape(value: string): string {
