@@ -39,24 +39,16 @@ setup:
 	cd $(CLIENT_DIR) && npm run build
 
 dev serve:
-	@if [ ! -x "$(MKDOCS)" ]; then \
-		echo "$(MKDOCS) not found. Run 'make setup' first." >&2; exit 1; \
+	@if [ ! -d "$(VENV)" ] || [ ! -x "$(MKDOCS)" ]; then \
+		echo "$(VENV) missing or incomplete. Run 'make setup' first." >&2; exit 1; \
 	fi
 	@if [ ! -d "$(CLIENT_DIR)/node_modules" ]; then \
-		echo "$(CLIENT_DIR)/node_modules not found. Run 'make setup' first." >&2; exit 1; \
+		echo "$(CLIENT_DIR)/node_modules missing. Run 'make setup' first." >&2; exit 1; \
 	fi
-	@set -m; \
-	cleanup() { \
-		trap - INT TERM EXIT; \
-		[[ -n $$WATCH_PID ]] && kill -TERM -$$WATCH_PID 2>/dev/null; \
-		[[ -n $$MKDOCS_PID ]] && kill -TERM -$$MKDOCS_PID 2>/dev/null; \
-		wait 2>/dev/null; \
-		exit 0; \
-	}; \
-	trap cleanup INT TERM EXIT; \
-	( cd $(CLIENT_DIR) && exec npm run watch ) & WATCH_PID=$$!; \
+	@trap 'kill $$WATCH_PID $$MKDOCS_PID 2>/dev/null; wait 2>/dev/null; exit 0' INT TERM; \
+	( cd $(CLIENT_DIR) && exec node esbuild.config.mjs --watch ) & WATCH_PID=$$!; \
 	$(MKDOCS) serve -a 0.0.0.0:8000 --watch $(ASSETS_DIR) & MKDOCS_PID=$$!; \
-	wait -n $$WATCH_PID $$MKDOCS_PID 2>/dev/null || true
+	wait
 
 test:
 	$(PYTEST)
