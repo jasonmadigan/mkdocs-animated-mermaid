@@ -16,12 +16,12 @@ const ICON_LOOP = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16
 export function buildControls(pb: Playback): ControlsHandle {
   const root = el("div", "am-controls");
 
-  const playBtn = iconButton("am-play am-btn-primary", "Play", ICON_PLAY);
-  const restartBtn = iconButton("am-restart am-btn-ghost", "Restart", ICON_RESTART);
-  const prevBtn = iconButton("am-prev am-btn-ghost", "Previous", ICON_PREV);
-  const nextBtn = iconButton("am-next am-btn-ghost", "Next", ICON_NEXT);
+  const playBtn = iconButton("am-play am-btn-primary", "Play (Space)", ICON_PLAY);
+  const restartBtn = iconButton("am-restart am-btn-ghost", "Restart (R)", ICON_RESTART);
+  const prevBtn = iconButton("am-prev am-btn-ghost", "Previous (Left arrow)", ICON_PREV);
+  const nextBtn = iconButton("am-next am-btn-ghost", "Next (Right arrow)", ICON_NEXT);
   const speedBtn = textButton("am-speed am-btn-toggle", "Speed", "1x");
-  const loopBtn = iconButton("am-loop am-btn-toggle", "Loop", ICON_LOOP);
+  const loopBtn = iconButton("am-loop am-btn-toggle", "Loop (L)", ICON_LOOP);
 
   root.appendChild(restartBtn);
   root.appendChild(prevBtn);
@@ -40,7 +40,9 @@ export function buildControls(pb: Playback): ControlsHandle {
   function update() {
     const playing = pb.state === "playing";
     playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
-    playBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
+    const playLabel = playing ? "Pause (Space)" : "Play (Space)";
+    playBtn.setAttribute("aria-label", playLabel);
+    playBtn.setAttribute("title", playLabel);
     playBtn.setAttribute("aria-pressed", playing ? "true" : "false");
     speedBtn.textContent = `${pb.speed}x`;
     speedBtn.classList.toggle("is-on", pb.speed !== 1);
@@ -59,6 +61,7 @@ function iconButton(cls: string, label: string, svgMarkup: string): HTMLButtonEl
   b.type = "button";
   b.className = `am-btn ${cls}`;
   b.setAttribute("aria-label", label);
+  b.setAttribute("title", label);
   b.innerHTML = svgMarkup;
   return b;
 }

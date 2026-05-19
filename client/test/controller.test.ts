@@ -102,9 +102,9 @@ describe("Controller", () => {
     const { host, svg } = makeFakeMermaidSvg();
     new Controller(host, svg, buildPayload());
     const playBtn = host.querySelector(".am-play") as HTMLButtonElement;
-    expect(playBtn.getAttribute("aria-label")).toBe("Play");
+    expect(playBtn.getAttribute("aria-label")).toBe("Play (Space)");
     host.dispatchEvent(new KeyboardEvent("keydown", { key: " " }));
-    expect(playBtn.getAttribute("aria-label")).toBe("Pause");
+    expect(playBtn.getAttribute("aria-label")).toBe("Pause (Space)");
   });
 
   it("R restarts to first step", () => {
