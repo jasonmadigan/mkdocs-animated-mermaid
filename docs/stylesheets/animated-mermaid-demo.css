@@ -31,3 +31,8 @@
 .md-main__inner.md-grid:has(> .md-sidebar--primary[hidden]) .md-content__inner > h1 {
   display: none;
 }
+
+/* standalone pages: hide mkdocs footer when navigation is hidden */
+.md-container:has(.md-sidebar--primary[hidden]) > .md-footer {
+  display: none;
+}
