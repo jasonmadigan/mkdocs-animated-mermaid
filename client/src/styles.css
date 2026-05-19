@@ -352,6 +352,11 @@
   border-color: var(--am-border);
 }
 
+.am-step.is-visited {
+  border-left: 2px solid color-mix(in srgb, var(--am-accent) 40%, transparent);
+  color: var(--am-muted);
+}
+
 .am-step.is-past {
   color: var(--am-muted);
 }
