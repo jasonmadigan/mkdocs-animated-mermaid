@@ -83,21 +83,6 @@
   min-height: 400px;
 }
 
-@media (max-width: 1023px) {
-  .am-layout {
-    flex-direction: column;
-    height: auto;
-  }
-
-  .am-sidebar {
-    width: 100%;
-    flex: 0 0 auto;
-    max-height: 50vh;
-    border-left: none;
-    border-top: 1px solid var(--am-border);
-  }
-}
-
 .am-diagram {
   position: relative;
   flex: 1 1 0%;
@@ -656,4 +641,43 @@
   color: var(--am-muted);
   font-size: 0.65rem;
   overflow-wrap: break-word;
+}
+
+/* mobile: stacked layout with touch-friendly sizing */
+
+@media (max-width: 1023px) {
+  .am-layout {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .am-diagram {
+    padding: 1rem;
+  }
+
+  .am-sidebar {
+    width: 100%;
+    flex: 0 0 auto;
+    max-height: 60vh;
+    border-left: none;
+    border-top: 1px solid var(--am-border);
+  }
+
+  /* detail panel must not starve the step list of space */
+  .am-detail {
+    flex: 0 1 auto;
+    min-height: 4rem;
+    max-height: 30%;
+  }
+
+  /* step list needs guaranteed space so it isn't squeezed out */
+  .am-steplist {
+    min-height: 5rem;
+  }
+
+  /* 44px minimum touch targets for all buttons */
+  .am-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
