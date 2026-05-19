@@ -5,6 +5,8 @@ export interface StepListHandle {
   update(): void;
 }
 
+const SCROLL_BOTTOM_THRESHOLD = 4;
+
 export function buildStepList(pb: Playback): StepListHandle {
   const root = document.createElement("ol");
   root.className = "am-steplist";
@@ -42,12 +44,22 @@ export function buildStepList(pb: Playback): StepListHandle {
     items.push(li);
   });
 
+  function refreshScrollAffordance() {
+    const overflows = root.scrollHeight > root.clientHeight;
+    const atBottom =
+      root.scrollHeight - root.scrollTop - root.clientHeight < SCROLL_BOTTOM_THRESHOLD;
+    root.classList.toggle("is-scrollable", overflows && !atBottom);
+  }
+
+  root.addEventListener("scroll", refreshScrollAffordance, { passive: true });
+
   function update() {
     items.forEach((li, idx) => {
       li.classList.toggle("is-active", idx === pb.index);
       li.classList.toggle("is-past", idx < pb.index);
       li.classList.toggle("is-visited", idx < pb.index);
     });
+    refreshScrollAffordance();
   }
 
   update();
