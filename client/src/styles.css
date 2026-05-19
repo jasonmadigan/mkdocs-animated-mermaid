@@ -18,8 +18,9 @@
   --am-step-num-fg: #ffffff;
 
   display: block;
-  border: 1px solid var(--am-border);
+  border: 1px solid color-mix(in srgb, var(--am-border) 60%, transparent);
   border-radius: 0.5rem;
+  box-shadow: var(--md-shadow-z1, 0 0.2rem 0.5rem #0000000d, 0 0 0.05rem #0000001a);
   background: var(--am-bg);
   color: var(--am-fg);
   margin: 1.5rem 0;
@@ -37,6 +38,8 @@
   --am-edge-internal: #c4b5fd;
   --am-active-glow: rgba(74, 222, 128, 0.55);
   --am-dimmed-opacity: 0.35;
+  border-color: color-mix(in srgb, var(--am-border) 40%, transparent);
+  box-shadow: var(--md-shadow-z2, 0 0.2rem 0.5rem #0000001a, 0 0 0.05rem #00000040);
 }
 
 /* dark mode: override mermaid's inline node fills and label colours.
@@ -425,26 +428,32 @@
 }
 
 .am-detail-step {
-  font-size: 0.7rem;
+  font-size: 0.6rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 0.15rem 0.4rem;
+  letter-spacing: 0.05em;
+  padding: 0.1rem 0.45rem;
   border-radius: 999px;
-  background: var(--am-accent);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--am-accent) 15%, transparent);
+  color: var(--am-accent);
   flex: none;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 .am-detail-step[data-kind="response"] {
-  background: var(--am-edge-response);
+  background: color-mix(in srgb, var(--am-edge-response) 15%, transparent);
+  color: var(--am-edge-response);
 }
 
 .am-detail-step[data-kind="internal"] {
-  background: var(--am-edge-internal);
+  background: color-mix(in srgb, var(--am-edge-internal) 15%, transparent);
+  color: var(--am-edge-internal);
 }
 
 .am-detail-step[data-kind="reject"] {
-  background: var(--am-edge-reject);
+  background: color-mix(in srgb, var(--am-edge-reject) 15%, transparent);
+  color: var(--am-edge-reject);
 }
 
 .am-detail-title {
