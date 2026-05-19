@@ -5,7 +5,83 @@
 
 const ANNOTATION_CLS = "am-annotation";
 const VISIBLE_CLS = "is-visible";
-const OFFSET_PX = 60;
+
+// candidate distances along the perpendicular, in px
+const OFFSETS = [40, 60, 90];
+
+// --- pure geometry (exported for testing) ---
+
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export function rectsOverlapArea(a: Rect, b: Rect): number {
+  const overlapX = Math.max(
+    0,
+    Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x),
+  );
+  const overlapY = Math.max(
+    0,
+    Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y),
+  );
+  return overlapX * overlapY;
+}
+
+export function generateCandidates(
+  mid: { x: number; y: number },
+  normal: { nx: number; ny: number },
+): { x: number; y: number }[] {
+  const out: { x: number; y: number }[] = [];
+  for (const d of OFFSETS) {
+    // positive side (typically above/left)
+    out.push({ x: mid.x + normal.nx * d, y: mid.y + normal.ny * d });
+    // negative side (typically below/right)
+    out.push({ x: mid.x - normal.nx * d, y: mid.y - normal.ny * d });
+  }
+  return out;
+}
+
+export function bestCandidate(
+  candidates: { x: number; y: number }[],
+  nodeRects: Rect[],
+  labelSize: { w: number; h: number },
+): { x: number; y: number } {
+  if (candidates.length === 0) return { x: 0, y: 0 };
+  if (nodeRects.length === 0) return candidates[0];
+
+  let bestPos = candidates[0];
+  let bestOverlap = Infinity;
+
+  for (const c of candidates) {
+    // label is centred horizontally, anchored at bottom (transform: translate(-50%, -100%))
+    const labelRect: Rect = {
+      x: c.x - labelSize.w / 2,
+      y: c.y - labelSize.h,
+      w: labelSize.w,
+      h: labelSize.h,
+    };
+    let totalOverlap = 0;
+    for (const nr of nodeRects) {
+      totalOverlap += rectsOverlapArea(labelRect, nr);
+    }
+    if (totalOverlap === 0) return c;
+    if (totalOverlap < bestOverlap) {
+      bestOverlap = totalOverlap;
+      bestPos = c;
+    }
+  }
+
+  return bestPos;
+}
+
+// --- dom-dependent positioning ---
+
+// approximate label dimensions; used when the element hasn't been measured yet
+const DEFAULT_LABEL_W = 180;
+const DEFAULT_LABEL_H = 50;
 
 export function showAnnotation(
   diagramEl: HTMLElement,
@@ -22,17 +98,22 @@ export function showAnnotation(
   const pos = svgToPixel(svg, diagramEl, mid.x, mid.y);
   if (!pos) return;
 
-  // always offset above the edge midpoint to avoid overlapping nodes
-  const offsetX = 0;
-  const offsetY = -OFFSET_PX;
+  const normal = edgeDirection(edgePath);
+  const candidates = generateCandidates(pos, normal);
+  const nodeRects = collectNodeRects(svg, diagramEl);
+
+  const best = bestCandidate(candidates, nodeRects, {
+    w: DEFAULT_LABEL_W,
+    h: DEFAULT_LABEL_H,
+  });
 
   const el = document.createElement("div");
   el.className = ANNOTATION_CLS;
   el.innerHTML =
     `<div class="am-annotation-title">${escapeHtml(title)}</div>` +
     `<div class="am-annotation-summary">${escapeHtml(summary)}</div>`;
-  el.style.left = `${pos.x + offsetX}px`;
-  el.style.top = `${pos.y + offsetY}px`;
+  el.style.left = `${best.x}px`;
+  el.style.top = `${best.y}px`;
 
   diagramEl.appendChild(el);
 
@@ -45,6 +126,23 @@ export function hideAnnotation(diagramEl: HTMLElement): void {
   for (const el of diagramEl.querySelectorAll(`.${ANNOTATION_CLS}`)) {
     el.remove();
   }
+}
+
+// collect bounding rects for all nodes, relative to the diagram container
+function collectNodeRects(svg: SVGSVGElement, container: HTMLElement): Rect[] {
+  const containerRect = container.getBoundingClientRect();
+  const rects: Rect[] = [];
+  for (const node of svg.querySelectorAll<SVGGElement>("g.node")) {
+    const r = node.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) continue;
+    rects.push({
+      x: r.left - containerRect.left,
+      y: r.top - containerRect.top,
+      w: r.width,
+      h: r.height,
+    });
+  }
+  return rects;
 }
 
 function edgeMidpoint(
