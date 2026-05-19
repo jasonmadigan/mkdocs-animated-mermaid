@@ -169,6 +169,20 @@ function resolveMarker(svg: SVGSVGElement, ref: string): SVGMarkerElement | null
   return svg.querySelector<SVGMarkerElement>(`#${CSS.escape(match[1])}`);
 }
 
+// compute a snappy edge-draw duration (ms) that scales with path length.
+// short edges get a floor of 150ms; long edges cap at 500ms. this keeps
+// the draw animation feeling quick regardless of edge geometry.
+const DRAW_MIN_MS = 150;
+const DRAW_MAX_MS = 500;
+const DRAW_MS_PER_PX = 0.8;
+
+export function edgeDrawDuration(pathLength: number): number {
+  if (!Number.isFinite(pathLength) || pathLength <= 0) return DRAW_MIN_MS;
+  return Math.round(
+    Math.min(DRAW_MAX_MS, Math.max(DRAW_MIN_MS, pathLength * DRAW_MS_PER_PX)),
+  );
+}
+
 export function cssEscape(value: string): string {
   // restricted escape for ids we expect: ascii word chars only. fall back to
   // CSS.escape when available.
