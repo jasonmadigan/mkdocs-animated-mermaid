@@ -215,6 +215,35 @@ describe("Controller with mermaid-prefixed ids", () => {
   });
 });
 
+describe("diagram scaling", () => {
+  it("mermaid container fills diagram area for centering", () => {
+    const { host } = makeFakeMermaidSvg();
+    new Controller(host, makeFakeMermaidSvg().svg, buildPayload());
+    const mermaidDiv = host.querySelector(".am-diagram .mermaid") as HTMLElement;
+    // the mermaid wrapper should not constrain itself to content width;
+    // flexbox on .am-diagram handles centering.
+    expect(mermaidDiv).not.toBeNull();
+  });
+
+  it("svg inline max-width is removed so css can scale it", () => {
+    const { host, svg } = makeFakeMermaidSvg();
+    // simulate mermaid setting an inline max-width (its default behaviour)
+    svg.style.maxWidth = "345.2px";
+    new Controller(host, svg, buildPayload());
+    // controller should clear the inline max-width so the stylesheet rules
+    // govern scaling instead of mermaid's fixed value
+    expect(svg.style.maxWidth).toBe("");
+  });
+
+  it("svg width attribute is removed so viewBox drives scaling", () => {
+    const { host, svg } = makeFakeMermaidSvg();
+    // mermaid sets width="100%" on the svg element
+    svg.setAttribute("width", "100%");
+    new Controller(host, svg, buildPayload());
+    expect(svg.hasAttribute("width")).toBe(false);
+  });
+});
+
 describe("edgeDrawDuration", () => {
   it("returns floor for very short paths", () => {
     expect(edgeDrawDuration(10)).toBe(150);

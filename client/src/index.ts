@@ -97,9 +97,6 @@ async function boot(host: HTMLElement): Promise<void> {
 
   const svg = container.querySelector<SVGSVGElement>("svg");
   if (svg) {
-    // mermaid caps the svg at its viewBox width via inline max-width.
-    // replace with a larger cap so the diagram fills more of the area.
-    svg.style.maxWidth = "min(100%, 800px)";
     instantiate(host, svg, payload);
   } else {
     console.warn("[animated-mermaid] mermaid rendered but no svg found");
