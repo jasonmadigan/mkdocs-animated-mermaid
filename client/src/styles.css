@@ -39,6 +39,41 @@
   --am-dimmed-opacity: 0.35;
 }
 
+/* dark mode: override mermaid's inline node fills and label colours.
+   !important needed because mermaid sets fill/stroke as inline styles. */
+[data-md-color-scheme="slate"] .animated-mermaid-host svg .node rect,
+[data-md-color-scheme="slate"] .animated-mermaid-host svg .node circle,
+[data-md-color-scheme="slate"] .animated-mermaid-host svg .node polygon,
+[data-md-color-scheme="slate"] .animated-mermaid-host svg .node ellipse {
+  fill: #1e293b !important;
+  stroke: #475569 !important;
+}
+
+[data-md-color-scheme="slate"] .animated-mermaid-host svg .nodeLabel,
+[data-md-color-scheme="slate"] .animated-mermaid-host svg .node .label {
+  color: #e2e8f0 !important;
+  fill: #e2e8f0 !important;
+}
+
+[data-md-color-scheme="slate"] .animated-mermaid-host svg .edgeLabel {
+  background-color: #1e293b !important;
+  color: #cbd5e1 !important;
+}
+
+[data-md-color-scheme="slate"] .animated-mermaid-host svg .edgeLabel rect {
+  fill: #1e293b !important;
+  opacity: 1 !important;
+}
+
+[data-md-color-scheme="slate"] .animated-mermaid-host svg .edgeLabel span {
+  color: #cbd5e1 !important;
+}
+
+[data-md-color-scheme="slate"] .animated-mermaid-host svg .cluster rect {
+  fill: #0f172a !important;
+  stroke: #334155 !important;
+}
+
 .am-layout {
   display: flex;
   height: calc(100vh - 8rem);
