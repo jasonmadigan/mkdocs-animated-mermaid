@@ -156,8 +156,9 @@
 
 .am-controls {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .am-btn {
@@ -166,11 +167,22 @@
   background: var(--am-bg);
   color: var(--am-fg);
   border-radius: 0.375rem;
-  padding: 0.35rem 0.625rem;
+  padding: 0.35rem;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   cursor: pointer;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.am-btn svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: none;
 }
 
 .am-btn:hover {
@@ -183,14 +195,61 @@
 }
 
 .am-btn:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
-.am-btn.is-on {
+/* primary: play/pause - filled accent background */
+.am-btn-primary {
   background: var(--am-accent);
   color: #ffffff;
   border-color: var(--am-accent);
+  padding: 0.4rem;
+}
+
+.am-btn-primary svg {
+  width: 16px;
+  height: 16px;
+}
+
+.am-btn-primary:hover {
+  filter: brightness(1.1);
+  border-color: var(--am-accent);
+}
+
+/* ghost: restart, prev, next - transparent with subtle border */
+.am-btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--am-muted);
+}
+
+.am-btn-ghost:hover {
+  background: var(--am-bg);
+  border-color: var(--am-border);
+  color: var(--am-fg);
+}
+
+/* toggle: speed, loop - subtle background, distinct on-state */
+.am-btn-toggle {
+  background: transparent;
+  border-color: transparent;
+  color: var(--am-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.3rem 0.4rem;
+}
+
+.am-btn-toggle:hover {
+  background: var(--am-bg);
+  border-color: var(--am-border);
+  color: var(--am-fg);
+}
+
+.am-btn-toggle.is-on {
+  background: color-mix(in srgb, var(--am-accent) 15%, transparent);
+  color: var(--am-accent);
+  border-color: color-mix(in srgb, var(--am-accent) 30%, transparent);
 }
 
 .am-steplist {

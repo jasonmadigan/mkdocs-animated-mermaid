@@ -5,15 +5,23 @@ export interface ControlsHandle {
   update(): void;
 }
 
+// svg icons at 16x16. kept inline to avoid external asset dependencies.
+const ICON_PLAY = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>`;
+const ICON_PAUSE = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="0.5"/><rect x="9.5" y="2" width="3.5" height="12" rx="0.5"/></svg>`;
+const ICON_RESTART = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v4h4"/><path d="M3 7a5.5 5.5 0 1 1 1 4"/></svg>`;
+const ICON_PREV = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="3" width="2" height="10" rx="0.5"/><path d="M13 3v10L6.5 8z"/></svg>`;
+const ICON_NEXT = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="11" y="3" width="2" height="10" rx="0.5"/><path d="M3 3v10l6.5-5z"/></svg>`;
+const ICON_LOOP = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 6a5 5 0 0 0-9-1"/><path d="M3 10a5 5 0 0 0 9 1"/><polyline points="13 2 13 6 9 6"/><polyline points="3 14 3 10 7 10"/></svg>`;
+
 export function buildControls(pb: Playback): ControlsHandle {
   const root = el("div", "am-controls");
 
-  const playBtn = button("am-play", "Play");
-  const restartBtn = button("am-restart", "Restart");
-  const prevBtn = button("am-prev", "Previous");
-  const nextBtn = button("am-next", "Next");
-  const speedBtn = button("am-speed", "1x");
-  const loopBtn = button("am-loop", "Loop");
+  const playBtn = iconButton("am-play am-btn-primary", "Play", ICON_PLAY);
+  const restartBtn = iconButton("am-restart am-btn-ghost", "Restart", ICON_RESTART);
+  const prevBtn = iconButton("am-prev am-btn-ghost", "Previous", ICON_PREV);
+  const nextBtn = iconButton("am-next am-btn-ghost", "Next", ICON_NEXT);
+  const speedBtn = textButton("am-speed am-btn-toggle", "Speed", "1x");
+  const loopBtn = iconButton("am-loop am-btn-toggle", "Loop", ICON_LOOP);
 
   root.appendChild(restartBtn);
   root.appendChild(prevBtn);
@@ -30,9 +38,12 @@ export function buildControls(pb: Playback): ControlsHandle {
   loopBtn.addEventListener("click", () => pb.toggleLoop());
 
   function update() {
-    playBtn.textContent = pb.state === "playing" ? "Pause" : "Play";
-    playBtn.setAttribute("aria-pressed", pb.state === "playing" ? "true" : "false");
+    const playing = pb.state === "playing";
+    playBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+    playBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
+    playBtn.setAttribute("aria-pressed", playing ? "true" : "false");
     speedBtn.textContent = `${pb.speed}x`;
+    speedBtn.classList.toggle("is-on", pb.speed !== 1);
     loopBtn.classList.toggle("is-on", pb.looping);
     loopBtn.setAttribute("aria-pressed", pb.looping ? "true" : "false");
     prevBtn.disabled = pb.index <= 0;
@@ -43,11 +54,21 @@ export function buildControls(pb: Playback): ControlsHandle {
   return { root, update };
 }
 
-function button(cls: string, label: string): HTMLButtonElement {
+function iconButton(cls: string, label: string, svgMarkup: string): HTMLButtonElement {
   const b = document.createElement("button");
   b.type = "button";
   b.className = `am-btn ${cls}`;
-  b.textContent = label;
+  b.setAttribute("aria-label", label);
+  b.innerHTML = svgMarkup;
+  return b;
+}
+
+function textButton(cls: string, label: string, text: string): HTMLButtonElement {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = `am-btn ${cls}`;
+  b.setAttribute("aria-label", label);
+  b.textContent = text;
   return b;
 }
 
