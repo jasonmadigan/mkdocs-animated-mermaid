@@ -109,12 +109,11 @@
 
 .am-diagram .mermaid,
 .am-diagram .mermaid-placeholder {
-  width: 100%;
-  display: flex;
-  justify-content: center;
+  display: contents;
 }
 
 .am-diagram svg {
+  width: 100%;
   height: auto;
 }
 

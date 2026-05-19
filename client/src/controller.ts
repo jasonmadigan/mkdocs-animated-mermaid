@@ -47,6 +47,13 @@ export class Controller {
     this.layout.appendChild(this.sidebar.root);
     host.appendChild(this.layout);
 
+    // clear mermaid's inline max-width and width attribute so css
+    // governs scaling. mermaid sets width="100%" which pins the svg
+    // to container width; removing it lets the viewBox scale to fill
+    // whichever dimension (width or height) is the tighter constraint.
+    this.svg.style.maxWidth = "";
+    this.svg.removeAttribute("width");
+
     this.pb.onChange(() => this.handleChange());
     this.bindKeys();
 
