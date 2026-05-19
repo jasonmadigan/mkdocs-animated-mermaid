@@ -126,6 +126,27 @@ describe("Controller", () => {
     expect(svg.querySelectorAll("path.is-active-edge").length).toBe(1);
   });
 
+  it("sidebar contains a progress bar", () => {
+    const { host, svg } = makeFakeMermaidSvg();
+    new Controller(host, svg, buildPayload());
+    const bar = host.querySelector(".am-progress");
+    expect(bar).not.toBeNull();
+    const segs = host.querySelectorAll(".am-progress-seg");
+    expect(segs.length).toBe(2);
+  });
+
+  it("progress bar updates on step navigation", () => {
+    const { host, svg } = makeFakeMermaidSvg();
+    new Controller(host, svg, buildPayload());
+    const segs = host.querySelectorAll(".am-progress-seg");
+    expect(segs[0].classList.contains("is-active")).toBe(true);
+    expect(segs[1].classList.contains("is-future")).toBe(true);
+    // advance
+    host.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+    expect(segs[0].classList.contains("is-past")).toBe(true);
+    expect(segs[1].classList.contains("is-active")).toBe(true);
+  });
+
   it("dimmed nodes shrink to dim opacity via class", () => {
     const { host, svg } = makeFakeMermaidSvg();
     // add a third node not on any edge to be sure it dims.
