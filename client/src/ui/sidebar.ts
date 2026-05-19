@@ -20,13 +20,10 @@ export function buildSidebar(pb: Playback, details: StepDetails): SidebarHandle 
   const title = document.createElement("h2");
   title.className = "am-sidebar-title";
   title.textContent = pb.flow.title;
-  header.appendChild(title);
   if (pb.flow.description) {
-    const desc = document.createElement("p");
-    desc.className = "am-sidebar-desc";
-    desc.textContent = pb.flow.description;
-    header.appendChild(desc);
+    title.setAttribute("title", pb.flow.description);
   }
+  header.appendChild(title);
 
   const controls = buildControls(pb);
   const progress = buildProgressBar(pb);
@@ -34,9 +31,9 @@ export function buildSidebar(pb: Playback, details: StepDetails): SidebarHandle 
   const detail = buildDetailPanel(pb, details);
   const legend = buildLegend();
 
+  header.appendChild(controls.root);
+  header.appendChild(progress.root);
   root.appendChild(header);
-  root.appendChild(controls.root);
-  root.appendChild(progress.root);
   root.appendChild(list.root);
   root.appendChild(detail.root);
   root.appendChild(legend.root);
