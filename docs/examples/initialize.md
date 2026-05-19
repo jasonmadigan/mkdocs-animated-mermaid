@@ -1,10 +1,9 @@
 ---
 title: Initialize Flow
+hide:
+  - navigation
+  - toc
 ---
-
-# Initialize
-
-How a client opens a session with the MCP Gateway. The client sends an `initialize` request, the gateway processes it through Envoy and the Router, and the Broker responds with capabilities and a session id.
 
 ```mermaid
 flowchart LR
@@ -12,7 +11,6 @@ flowchart LR
 %%   id: initialize
 %%   title: Initialize
 %%   description: Client opens an MCP session with the gateway.
-%%   defaultStepMs: 1500
 %%   steps:
 %%     - id: 1
 %%       edge: e1

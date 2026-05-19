@@ -1,10 +1,9 @@
 ---
 title: Server Registration Flow
+hide:
+  - navigation
+  - toc
 ---
-
-# Server Registration
-
-The control-plane flow for registering a new MCP server. The Controller watches MCPServerRegistration CRDs, resolves the HTTPRoute, writes a config Secret, and the Broker and Router pick up the change.
 
 ```mermaid
 flowchart LR
@@ -12,7 +11,6 @@ flowchart LR
 %%   id: registration
 %%   title: Server Registration
 %%   description: Control-plane flow for registering a new MCP server via MCPServerRegistration CRD.
-%%   defaultStepMs: 1500
 %%   steps:
 %%     - id: 1
 %%       edge: e1

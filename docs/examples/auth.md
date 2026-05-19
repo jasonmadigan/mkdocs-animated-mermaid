@@ -1,10 +1,9 @@
 ---
 title: Auth (OAuth) Flow
+hide:
+  - navigation
+  - toc
 ---
-
-# Auth (OAuth)
-
-The full OAuth dance for an MCP client. The client makes an unauthenticated request, gets a 401 with a resource_metadata URL, discovers the OAuth server, registers, gets a token, and retries.
 
 ```mermaid
 flowchart LR
@@ -12,7 +11,6 @@ flowchart LR
 %%   id: auth
 %%   title: Auth (OAuth)
 %%   description: Full OAuth flow including 401 challenge and authenticated retry.
-%%   defaultStepMs: 1500
 %%   steps:
 %%     - id: 1
 %%       edge: e1

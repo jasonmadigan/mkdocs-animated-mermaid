@@ -1,10 +1,9 @@
 ---
 title: Tools/List Flow
+hide:
+  - navigation
+  - toc
 ---
-
-# Tools/List
-
-How a client retrieves the aggregated tool list from all registered MCP servers. The request reaches the Broker, which assembles tools from all upstream servers and returns them prefixed by server name.
 
 ```mermaid
 flowchart LR
@@ -12,7 +11,6 @@ flowchart LR
 %%   id: tools-list
 %%   title: Tools/List
 %%   description: Client retrieves the aggregated tool list from all registered MCP servers.
-%%   defaultStepMs: 1500
 %%   steps:
 %%     - id: 1
 %%       edge: e1

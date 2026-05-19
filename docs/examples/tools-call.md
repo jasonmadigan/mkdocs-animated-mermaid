@@ -1,12 +1,9 @@
 ---
 title: Tools/Call Flow
+hide:
+  - navigation
+  - toc
 ---
-
-# Tools/Call
-
-How a client invokes a tool on a specific MCP server. The flow includes the lazy-init hairpin: the first call to a server triggers an internal initialize through Envoy so policies on the server's HTTPRoute are enforced. The session is then cached for subsequent calls.
-
-This is the most complex flow. Note the hairpin re-entry through Envoy at step 4.
 
 ```mermaid
 flowchart LR
@@ -14,7 +11,6 @@ flowchart LR
 %%   id: tools-call
 %%   title: Tools/Call
 %%   description: Client calls a tool on a specific MCP server, including lazy-init hairpin.
-%%   defaultStepMs: 1500
 %%   steps:
 %%     - id: 1
 %%       edge: e1
