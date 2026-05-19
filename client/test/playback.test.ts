@@ -98,13 +98,13 @@ describe("Playback", () => {
     expect(pb.index).toBe(0);
   });
 
-  it("cycleSpeed cycles 1x -> 2x -> 3x -> 1x", () => {
+  it("cycleSpeed cycles 1x -> 1.5x -> 2x -> 1x", () => {
     const pb = new Playback(makeFlow());
     expect(pb.speed).toBe(1);
     pb.cycleSpeed();
-    expect(pb.speed).toBe(2);
+    expect(pb.speed).toBe(1.5);
     pb.cycleSpeed();
-    expect(pb.speed).toBe(3);
+    expect(pb.speed).toBe(2);
     pb.cycleSpeed();
     expect(pb.speed).toBe(1);
   });
@@ -140,9 +140,9 @@ describe("Playback", () => {
     const pb = new Playback(flow);
     expect(pb.stepMsFor(0)).toBe(1500);
     pb.cycleSpeed();
-    expect(pb.stepMsFor(0)).toBe(750);
+    expect(pb.stepMsFor(0)).toBe(1000);
     pb.cycleSpeed();
-    expect(pb.stepMsFor(0)).toBe(500);
+    expect(pb.stepMsFor(0)).toBe(750);
   });
 
   it("stepMsFor honours per-step stepMs override", () => {
