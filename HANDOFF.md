@@ -1,36 +1,39 @@
 # Implementation Handoff
 
-This document is the single entry point for the agent (or human) implementing this plugin. Read top to bottom before writing any code.
+Originally the kick-off doc for the first implementer. v0.1.0 has shipped (tag `v0.1.0`, 2026-05-18). Kept around as orientation for anyone picking the project up.
 
 ## What this repo is
 
 An mkdocs plugin that turns mermaid flowcharts into step-through animated diagrams. The diagram source remains valid mermaid (so it renders statically on GitHub), and step metadata for animation lives in `%%` comments inside the mermaid block.
 
-There is no implementation yet. This is greenfield.
+v0.1.0 covers all five phases in `DESIGN.md` "Implementation plan". Outstanding work is captured in `DESIGN.md` "Deferred from v0.1.0".
 
 ## Read first
 
 In this order:
 
-1. `README.md` (2 minutes). Overview and quickstart.
-2. `DESIGN.md` (15 minutes). The complete design. Architecture, source format, plugin lifecycle, client behaviour, validation, implementation plan. Refer back to this throughout.
-3. `docs/examples/initialize.md` (1 minute). The simplest example of the source format. Five steps, four nodes. Use it as the canary during development.
-4. `docs/examples/tools-call.md` (3 minutes). The most complex example. Ten steps, multiple edges between the same nodes. Use it to stress-test validation and rendering.
+1. `README.md`. Overview and quickstart.
+2. `DESIGN.md`. Architecture, source format, plugin lifecycle, client behaviour, validation, implementation plan, "Deferred from v0.1.0".
+3. `CHANGELOG.md`. What landed in v0.1.0.
+4. `docs/examples/initialize.md`. Simplest example. Five steps, four nodes. Good canary for any change.
+5. `docs/examples/tools-call.md`. Most complex example. Ten steps, multiple edges between the same nodes. Stress test for validation and rendering.
 
-## What's already in place
+## What's in place after v0.1.0
 
-- `pyproject.toml` with declared dependencies, ruff and mypy config, and the mkdocs entry point declared at `mkdocs_animated_mermaid.plugin:AnimatedMermaidPlugin`. The class does not exist yet; phase 1 creates it.
-- `client/package.json`, `tsconfig.json`, `esbuild.config.mjs`. Run `npm install` and `npm run build` once `client/src/index.ts` exists.
-- `mkdocs.yml` for the demo site. The plugin is commented out (`# - animated_mermaid`). Uncomment it once the plugin loads cleanly.
-- `docs/` demo site content: `index.md`, `design.md`, and five `examples/*.md` flow pages.
-- `LICENSE` (MIT). Change if needed before publishing.
-- `.gitignore`. Built client assets are gitignored; rebuild from source.
+- Plugin (`src/mkdocs_animated_mermaid/`): parser, schema, validator, plugin lifecycle. Built assets shipped under `assets/`.
+- Client (`client/src/`): TypeScript playback controller, sidebar, controls, detail panel, edge animation. Build with `npm install && npm run build` from `client/`.
+- Demo site (`docs/`): index, design, and five `examples/*.md` flow pages.
+- `Makefile`: `setup`, `dev` (hot reload), `test`, `build`, `clean`, `help`. Wraps the raw commands below.
+- CI (`.github/workflows/ci.yml`): ruff, mypy, pytest, vitest, esbuild, mkdocs build.
+- Release workflow (`.github/workflows/release.yml`): builds wheel and sdist on tag push. Does not publish (see `DESIGN.md` "Deferred from v0.1.0").
+- Dependabot config (`.github/dependabot.yml`). Currently has an untriaged backlog of PRs.
+- `LICENSE` (MIT), `CHANGELOG.md`, `README.md`.
 
-## What's not in place
+## What's still outstanding
 
-Everything in `src/mkdocs_animated_mermaid/` and `client/src/`. Both are empty. The implementation plan in `DESIGN.md` ("Implementation plan") walks the build order.
+See `DESIGN.md` "Deferred from v0.1.0". In short: live browser smoke test, PyPI publishing, GitHub Release automation, Dependabot triage, and one mypy type-ignore waiting on upstream.
 
-## How to verify each phase
+## How each phase was verified (historical)
 
 | Phase | Verification                                                                                             |
 |-|-|
@@ -39,6 +42,8 @@ Everything in `src/mkdocs_animated_mermaid/` and `client/src/`. Both are empty. 
 | 3     | Play button on `examples/initialize.md` steps through the diagram with one edge visible at a time.       |
 | 4     | All five example flows play correctly. Speed cycling, loop, restart, keyboard shortcuts all work. Detail panel shows technical content. Dark mode follows the theme. |
 | 5     | Tag v0.1.0. Smoke test by installing from git ref in a separate mkdocs project.                          |
+
+Phase 4 visual parity and the phase 5 install smoke test still wait on a real browser. See `DESIGN.md` "Deferred from v0.1.0".
 
 ## Reference: visual styling from the source SPA
 
@@ -103,18 +108,12 @@ Match the user's style. From `~/.claude/CLAUDE.md`:
 - Never `git push`; ask the user.
 - Never `git commit` unless explicitly asked.
 
-## First action
+## Picking the project up after v0.1.0
 
-Phase 1, step 1: create `src/mkdocs_animated_mermaid/__init__.py`, `parser.py`, `schema.py`, `validator.py`, `plugin.py`. Wire up the entry point. Get `python -c "from mkdocs_animated_mermaid.plugin import AnimatedMermaidPlugin"` to work.
+Start with `DESIGN.md` "Deferred from v0.1.0". Each item there is independently actionable.
 
-Then write tests against `tests/fixtures/` containing one valid flow markdown and one invalid (missing edge ID, duplicate flow id, etc.). The tests drive parser, schema, and validator development.
-
-Do not start the client until phase 1 and phase 2 are done.
-
-## Open decisions to confirm with the user before they bite
-
-These appear in `DESIGN.md` "Risks and open questions". Surface them if they come up during phase 4 or 5:
+The originally-flagged open decisions from `DESIGN.md` "Risks and open questions" still apply for future work:
 
 - Multi-edge layout in `tools-call`. If mermaid's static render is hard to read, decide between dummy nodes, elk renderer, or accepting the busy static view.
 - Whether to pin a specific mermaid version in the demo `mkdocs.yml` superfences config.
-- Visual regression testing (playwright) - phase 4 or 5 decision.
+- Visual regression testing (playwright) once a real browser is available.

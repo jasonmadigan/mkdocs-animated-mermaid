@@ -153,6 +153,18 @@ For the full design see [DESIGN.md](./DESIGN.md).
 
 ## Development
 
+If you have `make` (and bash), the canonical dev loop is:
+
+```bash
+make setup   # create .venv, install plugin (dev extras), install client deps, build client
+make dev     # esbuild --watch + mkdocs serve, hot reload on both Python and client changes
+make test    # pytest + vitest
+make build   # full client + docs build
+make help    # list targets
+```
+
+Raw commands (for environments without make):
+
 Python:
 
 ```bash
@@ -171,7 +183,8 @@ cd client
 npm install
 npm run typecheck
 npm test
-npm run build
+npm run build       # one-shot build
+npm run watch       # rebuild on change
 ```
 
 `npm run build` writes the bundled JS and CSS into `src/mkdocs_animated_mermaid/assets/`. Those files are gitignored; the wheel build re-runs the client build first (see the release workflow).
