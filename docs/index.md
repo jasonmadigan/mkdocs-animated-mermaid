@@ -2,11 +2,11 @@
 
 An mkdocs plugin that turns mermaid flowcharts into step-through animated diagrams. Step metadata lives inside the mermaid block as comments, so the source still renders as a normal mermaid diagram on GitHub and anywhere else.
 
-> **Status**: design only. No implementation yet. See [Design](design.md).
+> **Status**: v0.1.0 shipped. See [Design](design.md) for the full spec, including items deferred from v0.1.0.
 
 ## Try it
 
-See the [Initialize example](examples/initialize.md) for a full flow with five steps. Once the plugin is implemented, that page will play the flow step-by-step with animated edges and a step-by-step detail panel. For now, it renders as a normal mermaid diagram with the step detail listed below.
+See the [Initialize example](examples/initialize.md) for a full flow with five steps. The page plays the flow step-by-step with animated edges and a per-step detail panel. The underlying mermaid block still renders as a static diagram anywhere mermaid is supported.
 
 ## Why
 

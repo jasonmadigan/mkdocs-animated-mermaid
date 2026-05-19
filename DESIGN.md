@@ -4,7 +4,7 @@ Design for an mkdocs plugin that turns mermaid flowcharts into step-through anim
 
 ## Status
 
-Draft. No implementation yet. This document is the spec for the first iteration.
+v0.1.0 shipped (2026-05-18). All five phases under "Implementation plan" complete. Outstanding work is captured under "Deferred from v0.1.0".
 
 ## Problem
 
@@ -448,6 +448,34 @@ Acceptance: side-by-side comparison against the existing React Flow SPA. All int
 - Decide on PyPI publishing (probably yes once it's working; for now consumers install via git ref).
 
 Acceptance: another mkdocs project can install the plugin from a git ref, register it, and use it on their own diagrams.
+
+## Deferred from v0.1.0
+
+Things that shipped unfinished and are deliberately punted. Pick up in a follow-up.
+
+### Live browser smoke test
+
+Client behaviour is covered by jsdom unit tests (16 playback, 7 controller). The emitted HTML (host wrapper, sidecar JSON, asset paths) is verified by the plugin tests. The bit that has not run is a real browser loading a real `mkdocs serve` and exercising the playback UI.
+
+Blocker: this machine's Chromium binaries are missing system libs (`libatk-1.0.so.0` and friends), so Playwright and Chrome DevTools MCP cannot drive a real browser without a full Chrome install at `/opt/google/chrome/chrome`.
+
+Action: run `mkdocs serve` manually on a host with a working browser before announcing the release widely.
+
+### PyPI publishing
+
+`release.yml` builds wheels and sdists on tag push but does not publish. One `pypa/gh-action-pypi-publish` step away once trusted publisher is configured on the PyPI side.
+
+### GitHub Release object
+
+Tagging is git-only. Add `softprops/action-gh-release` (or a `gh release create` step) to `release.yml` to automate the Release object. Worth doing once release notes per version settle into a shape.
+
+### Dependabot backlog
+
+`.github/dependabot.yml` opened nine PRs straight away. Major-version bumps untriaged: esbuild 0.28, vitest 4, jsdom 29, types/node 25, others. `vitest@4.1.6` fails CI as expected for a major. Triage manually.
+
+### Mypy type-ignore on `mkdocs.plugins.BasePlugin`
+
+The installed `mkdocs` package's plugin base class is untyped, so `plugin.py` carries `# type: ignore[type-arg,no-untyped-call]`. Remove once upstream `mkdocs` types its plugin base.
 
 ## Risks and open questions
 
