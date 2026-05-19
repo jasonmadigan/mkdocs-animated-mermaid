@@ -1,6 +1,6 @@
 import { Playback } from "./playback.js";
 import { showAnnotation, hideAnnotation } from "./svg/annotations.js";
-import { applyStep, resetSvg } from "./svg/decorate.js";
+import { applyStep, edgeDrawDuration, resetSvg } from "./svg/decorate.js";
 import type { BlockMeta, Payload, StepDetails } from "./types.js";
 import { buildSidebar } from "./ui/sidebar.js";
 
@@ -97,10 +97,12 @@ export class Controller {
       return;
     }
 
-    const duration = this.pb.stepMsFor(this.pb.index);
+    // edge draw duration scales with path length, not the step timer.
+    // keeps the animation snappy for both auto-play and manual clicks.
     try {
       const length = edge.getTotalLength();
       if (length > 0 && Number.isFinite(length)) {
+        const drawMs = edgeDrawDuration(length);
         edge.style.strokeDasharray = `${length}`;
         edge.style.strokeDashoffset = `${length}`;
         const animation = edge.animate(
@@ -109,8 +111,8 @@ export class Controller {
             { strokeDashoffset: "0" },
           ],
           {
-            duration,
-            easing: "ease-in-out",
+            duration: drawMs,
+            easing: "ease-out",
             fill: "forwards",
           },
         );

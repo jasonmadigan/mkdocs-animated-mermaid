@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { Controller } from "../src/controller.js";
+import { edgeDrawDuration } from "../src/svg/decorate.js";
 import type { Payload } from "../src/types.js";
 
 function buildPayload(): Payload {
@@ -211,5 +212,46 @@ describe("Controller with mermaid-prefixed ids", () => {
     svg.appendChild(nodeC);
     new Controller(host, svg, buildPayload());
     expect(nodeC.classList.contains("is-dimmed")).toBe(true);
+  });
+});
+
+describe("edgeDrawDuration", () => {
+  it("returns floor for very short paths", () => {
+    expect(edgeDrawDuration(10)).toBe(150);
+  });
+
+  it("returns floor for zero-length paths", () => {
+    expect(edgeDrawDuration(0)).toBe(150);
+  });
+
+  it("returns floor for negative lengths", () => {
+    expect(edgeDrawDuration(-50)).toBe(150);
+  });
+
+  it("returns floor for NaN", () => {
+    expect(edgeDrawDuration(NaN)).toBe(150);
+  });
+
+  it("returns floor for Infinity", () => {
+    expect(edgeDrawDuration(Infinity)).toBe(150);
+  });
+
+  it("scales linearly for mid-range paths", () => {
+    // 300px * 0.8 = 240ms
+    expect(edgeDrawDuration(300)).toBe(240);
+  });
+
+  it("caps at maximum for very long paths", () => {
+    expect(edgeDrawDuration(2000)).toBe(500);
+  });
+
+  it("caps at maximum for paths at the threshold", () => {
+    // 625px * 0.8 = 500ms (exactly at cap)
+    expect(edgeDrawDuration(625)).toBe(500);
+  });
+
+  it("returns floor for paths just at the floor boundary", () => {
+    // 187.5px * 0.8 = 150ms (exactly at floor)
+    expect(edgeDrawDuration(187.5)).toBe(150);
   });
 });
