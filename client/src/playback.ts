@@ -7,13 +7,13 @@ import type { Flow, PlaybackState } from "./types.js";
 
 export type Listener = (m: Playback) => void;
 
-const SPEED_CYCLE = [1, 2, 3] as const;
+const SPEED_CYCLE = [1, 1.5, 2] as const;
 
 export class Playback {
   readonly flow: Flow;
   state: PlaybackState = "idle";
   index = 0;
-  speed: 1 | 2 | 3 = 1;
+  speed: 1 | 1.5 | 2 = 1;
   looping = false;
   // monotonic id incremented on each step transition to cancel stale timers.
   generation = 0;
@@ -38,7 +38,7 @@ export class Playback {
   }
 
   defaultStepMs(): number {
-    return this.flow.defaultStepMs ?? 1500;
+    return this.flow.defaultStepMs ?? 2500;
   }
 
   stepMsFor(idx: number): number {
@@ -121,7 +121,7 @@ export class Playback {
 
   cycleSpeed(): void {
     const i = SPEED_CYCLE.indexOf(this.speed);
-    this.speed = SPEED_CYCLE[(i + 1) % SPEED_CYCLE.length] as 1 | 2 | 3;
+    this.speed = SPEED_CYCLE[(i + 1) % SPEED_CYCLE.length] as 1 | 1.5 | 2;
     this.bump();
     this.emit();
   }

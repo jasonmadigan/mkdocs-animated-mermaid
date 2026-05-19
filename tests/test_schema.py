@@ -32,7 +32,7 @@ def _flow(**overrides: object) -> dict[str, object]:
 def test_minimal_valid_flow() -> None:
     flow = Flow.model_validate(_flow())
     assert flow.id == "example"
-    assert flow.default_step_ms == 1500
+    assert flow.default_step_ms == 2500
     assert flow.steps[0].kind is StepKind.request
 
 

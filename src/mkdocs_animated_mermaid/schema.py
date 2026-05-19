@@ -47,7 +47,7 @@ class Flow(BaseModel):
     id: str = Field(..., min_length=1)
     title: str = Field(..., min_length=1)
     description: str | None = None
-    default_step_ms: int = Field(default=1500, ge=1, alias="defaultStepMs")
+    default_step_ms: int = Field(default=2500, ge=1, alias="defaultStepMs")
     steps: list[Step] = Field(..., min_length=1)
 
     @field_validator("id")
