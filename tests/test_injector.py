@@ -41,13 +41,16 @@ def test_wraps_single_mermaid_div() -> None:
     host = soup.find("div", class_=HOST_CLASS)
     assert host is not None
     assert host.get("data-flow-id") == "flow-a"
-    inner = host.find("pre", class_="mermaid")
-    assert inner is not None
+    # original mermaid node is replaced by a placeholder
+    placeholder = host.find("div", class_="mermaid-placeholder")
+    assert placeholder is not None
     script = host.find("script", attrs={"type": "application/json"})
     assert script is not None
     assert script.get(DATA_ATTR) == "flow-a"
     payload = json.loads(script.string)
     assert payload["flow"]["id"] == "flow-a"
+    # mermaid source is carried in the sidecar payload
+    assert "flowchart LR" in payload["mermaidSource"]
 
 
 def test_passthrough_when_no_flows() -> None:
@@ -86,8 +89,10 @@ def test_div_with_mermaid_class_is_also_wrapped() -> None:
     soup = BeautifulSoup(out, "html.parser")
     host = soup.find("div", class_=HOST_CLASS)
     assert host is not None
-    inner = host.find("div", class_="mermaid")
-    assert inner is not None
+    placeholder = host.find("div", class_="mermaid-placeholder")
+    assert placeholder is not None
+    payload = json.loads(host.find("script").string)
+    assert "flowchart LR" in payload["mermaidSource"]
 
 
 def test_extra_mermaid_nodes_without_flows_are_left_alone() -> None:
@@ -100,9 +105,10 @@ def test_extra_mermaid_nodes_without_flows_are_left_alone() -> None:
     hosts = soup.find_all("div", class_=HOST_CLASS)
     assert len(hosts) == 1
     assert hosts[0].get("data-flow-id") == "only-flow"
-    # the second static mermaid node is still in the document, just not wrapped.
-    all_mermaid = soup.find_all(class_="mermaid")
-    assert len(all_mermaid) == 2
+    # the second static mermaid node is still in the document, untouched.
+    remaining = soup.find_all("pre", class_="mermaid")
+    assert len(remaining) == 1
+    assert remaining[0].string == "plain static diagram"
 
 
 def test_payload_preserves_aliased_keys() -> None:

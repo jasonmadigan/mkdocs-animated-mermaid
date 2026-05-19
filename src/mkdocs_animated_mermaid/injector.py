@@ -81,13 +81,27 @@ def _wrap_node(
     flow_id: str,
     flow_entry: dict[str, Any],
 ) -> None:
-    """Wrap a single mermaid node with a host div + sidecar JSON script."""
+    """Wrap a single mermaid node with a host div + sidecar JSON script.
+
+    The mermaid source is extracted from the rendered node and included in the
+    sidecar payload.  The original node is neutralised (class stripped, content
+    cleared) so that mkdocs-material's own mermaid integration ignores it and
+    the client bundle can render mermaid itself with full access to the SVG.
+    """
+    # pull the raw mermaid source before we modify the node.
+    mermaid_source = _extract_mermaid_source(node)
+
     host = soup.new_tag("div")
     host["class"] = [HOST_CLASS]
     host["data-flow-id"] = flow_id
 
+    # neutralise the node so material skips it.  replace it with an empty
+    # placeholder div; the client will render mermaid into this.
+    placeholder = soup.new_tag("div")
+    placeholder["class"] = ["mermaid-placeholder"]
     node.insert_before(host)
-    host.append(node.extract())
+    host.append(placeholder)
+    node.extract()
 
     script = soup.new_tag("script")
     script["type"] = "application/json"
@@ -95,6 +109,19 @@ def _wrap_node(
     payload = {
         "flow": flow_entry["flow"],
         "block": flow_entry.get("block", {}),
+        "mermaidSource": mermaid_source,
     }
     script.string = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
     host.append(script)
+
+
+def _extract_mermaid_source(node: Tag) -> str:
+    """Return the mermaid graph definition from a rendered mermaid node.
+
+    superfences ``fence_code_format`` produces ``<pre class="mermaid"><code>
+    ...</code></pre>``.  We want the text inside ``<code>`` (or the ``<pre>``
+    itself if there is no ``<code>`` child).
+    """
+    code = node.find("code")
+    target = code if code else node
+    return target.get_text()

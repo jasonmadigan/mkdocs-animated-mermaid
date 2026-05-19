@@ -31,6 +31,7 @@ export interface BlockMeta {
 export interface Payload {
   flow: Flow;
   block?: BlockMeta;
+  mermaidSource?: string;
 }
 
 export type PlaybackState = "idle" | "playing" | "paused";
