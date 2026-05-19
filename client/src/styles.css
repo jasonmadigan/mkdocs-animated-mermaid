@@ -551,6 +551,47 @@
   filter: drop-shadow(0 0 8px var(--am-active-glow));
 }
 
+/* edge type legend: compact inline row below the detail panel */
+
+.am-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+  flex: none;
+}
+
+.am-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--am-accent);
+}
+
+.am-legend-item[data-kind="response"] {
+  color: var(--am-edge-response);
+}
+
+.am-legend-item[data-kind="internal"] {
+  color: var(--am-edge-internal);
+}
+
+.am-legend-item[data-kind="reject"] {
+  color: var(--am-edge-reject);
+}
+
+.am-legend-item svg {
+  display: block;
+  flex: none;
+}
+
+.am-legend-label {
+  font-size: 0.65rem;
+  color: var(--am-muted);
+  line-height: 1;
+}
+
 /* edge annotations: floating label near active edge midpoint */
 
 .am-annotation {

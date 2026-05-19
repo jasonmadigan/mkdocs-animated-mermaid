@@ -126,6 +126,15 @@ describe("Controller", () => {
     expect(svg.querySelectorAll("path.is-active-edge").length).toBe(1);
   });
 
+  it("sidebar contains an edge type legend", () => {
+    const { host, svg } = makeFakeMermaidSvg();
+    new Controller(host, svg, buildPayload());
+    const legend = host.querySelector(".am-legend");
+    expect(legend).not.toBeNull();
+    const items = host.querySelectorAll(".am-legend-item");
+    expect(items.length).toBe(4);
+  });
+
   it("sidebar contains a progress bar", () => {
     const { host, svg } = makeFakeMermaidSvg();
     new Controller(host, svg, buildPayload());

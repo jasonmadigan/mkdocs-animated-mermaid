@@ -2,6 +2,7 @@ import type { Playback } from "../playback.js";
 import type { StepDetails } from "../types.js";
 import { buildControls } from "./controls.js";
 import { buildDetailPanel } from "./detailPanel.js";
+import { buildLegend } from "./legend.js";
 import { buildProgressBar } from "./progressBar.js";
 import { buildStepList } from "./stepList.js";
 
@@ -31,12 +32,14 @@ export function buildSidebar(pb: Playback, details: StepDetails): SidebarHandle 
   const progress = buildProgressBar(pb);
   const list = buildStepList(pb);
   const detail = buildDetailPanel(pb, details);
+  const legend = buildLegend();
 
   root.appendChild(header);
   root.appendChild(controls.root);
   root.appendChild(progress.root);
   root.appendChild(list.root);
   root.appendChild(detail.root);
+  root.appendChild(legend.root);
 
   function update() {
     controls.update();
