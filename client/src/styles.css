@@ -129,11 +129,14 @@
   gap: 0.25rem;
 }
 
-.am-sidebar-title {
+/* scoped under host to beat .md-typeset h2 specificity (0,1,1) */
+.animated-mermaid-host .am-sidebar-title {
   margin: 0;
+  padding: 0;
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0;
+  line-height: 1.3;
   cursor: help;
 }
 
@@ -305,7 +308,8 @@
   box-shadow: 0 0 4px var(--am-edge-reject);
 }
 
-.am-steplist {
+/* scoped under host+sidebar to beat [dir] .md-typeset ol specificity (0,2,1) */
+.animated-mermaid-host .am-sidebar .am-steplist {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -316,14 +320,11 @@
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
+  position: relative;
 }
 
 .am-steplist::-webkit-scrollbar {
   display: none;
-}
-
-.am-steplist {
-  position: relative;
 }
 
 .am-steplist.is-scrollable::after {
@@ -339,10 +340,12 @@
   flex-shrink: 0;
 }
 
-.am-step {
+/* scoped to beat [dir] .md-typeset ol li specificity (0,2,2) */
+.animated-mermaid-host .am-steplist .am-step {
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
+  margin: 0;
   padding: 0.4rem 0.5rem;
   border-radius: 0.375rem;
   cursor: pointer;
@@ -458,10 +461,13 @@
   color: var(--am-edge-reject);
 }
 
-.am-detail-title {
+/* scoped under host to beat .md-typeset h3 specificity (0,1,1) */
+.animated-mermaid-host .am-detail-title {
   margin: 0;
+  padding: 0;
   font-size: 0.95rem;
   font-weight: 600;
+  line-height: 1.3;
 }
 
 .am-detail-summary {
