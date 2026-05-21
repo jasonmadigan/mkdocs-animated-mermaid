@@ -14,7 +14,6 @@ An mkdocs plugin that overlays animated, step-by-step flow playback on top of me
 - `tests/` - pytest suite plus fixtures
 - `docs/` - example mkdocs site with five MCP flows
 - `DESIGN.md` - full spec
-- `HANDOFF.md` - post-ship orientation, points at outstanding work
 
 ## Build and test
 
@@ -55,5 +54,4 @@ Make targets wrap the common operations. Raw commands kept as fallback.
 ## Pointers
 
 - `DESIGN.md` for the spec and deferred items.
-- `HANDOFF.md` for picking the project up later.
 - `CHANGELOG.md` for version history.

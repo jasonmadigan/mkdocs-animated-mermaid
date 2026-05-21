@@ -137,4 +137,15 @@ describe("detailPanel structure", () => {
     // the old badge class should not be present
     expect(root.querySelector(".am-detail-step")).toBeNull();
   });
+
+  it("dots carry data-kind matching each step kind", () => {
+    const pb = new Playback(makeFlow());
+    const { root } = buildDetailPanel(pb, DETAILS);
+    document.body.appendChild(root);
+
+    const dots = root.querySelectorAll(".am-detail-dot");
+    expect(dots[0].getAttribute("data-kind")).toBe("request");
+    expect(dots[1].getAttribute("data-kind")).toBe("response");
+    expect(dots[2].getAttribute("data-kind")).toBe("internal");
+  });
 });

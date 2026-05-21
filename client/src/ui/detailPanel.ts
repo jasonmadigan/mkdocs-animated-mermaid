@@ -27,6 +27,7 @@ export function buildDetailPanel(pb: Playback, details: StepDetails): DetailPane
     const dot = document.createElement("span");
     dot.className = "am-detail-dot";
     dot.dataset.idx = String(idx);
+    dot.dataset.kind = step.kind ?? "request";
     dot.setAttribute("role", "button");
     dot.setAttribute("tabindex", "0");
     dot.setAttribute("aria-label", `Step ${step.id}: ${step.title}`);

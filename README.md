@@ -7,6 +7,9 @@ Step metadata lives inside the mermaid block as `%%` comments, so the source sti
 ## What you get
 
 - Step-by-step playback for flowcharts (play, pause, restart, prev, next, speed, loop).
+- Three-zone layout: diagram area, right panel (detail + step list), bottom bar with horizontal timeline and playback controls.
+- Progress dot row and kind-coloured step badges. Edge type legend in the bottom bar.
+- Edge draw-in animation via the Web Animations API, with kind-based styling (dashed for response, dotted for internal, red for reject).
 - One source of truth: a mermaid block with embedded YAML metadata.
 - Detail panel per step, sourced from `#step-{id}` markdown sections on the same page.
 - Theming via CSS custom properties. Works with mkdocs-material light and dark.
@@ -82,7 +85,7 @@ Content-Type: application/json
 
 On GitHub: a normal mermaid diagram with the detail rendered as headings beneath it.
 
-On a site using this plugin: the diagram is wrapped in a host element with a playback sidebar, a step list, and a detail panel populated from the `#step-{id}` sections.
+On a site using this plugin: the diagram is wrapped in a host element with a three-zone layout (diagram, right panel, bottom bar) and playback controls. Step detail is populated from the `#step-{id}` sections.
 
 ## Schema reference
 
@@ -119,16 +122,24 @@ The plugin ships generic colours. Consumers override them with CSS custom proper
 
 ```css
 .animated-mermaid-host {
-  --am-edge-default: #4fc3f7;
+  --am-bg: #ffffff;
+  --am-fg: #1f2937;
+  --am-muted: #6b7280;
+  --am-border: #e5e7eb;
+  --am-surface: #f3f4f6;
+  --am-accent: #7c4dff;
+  --am-edge-default: #9ca3af;
   --am-edge-response: #78909c;
   --am-edge-internal: #b39ddb;
   --am-edge-reject: #ef5350;
   --am-active-glow: rgba(102, 187, 106, 0.55);
   --am-dimmed-opacity: 0.25;
+  --am-step-num-bg: var(--am-accent);
+  --am-step-num-fg: #ffffff;
 }
 ```
 
-Inside `[data-md-color-scheme="slate"]` (mkdocs-material's dark scheme) the same properties can be overridden separately. The demo site (`docs/stylesheets/animated-mermaid-demo.css`) shows the pattern.
+The light theme defaults inherit from mkdocs-material variables where available (e.g. `--md-default-bg-color`). Inside `[data-md-color-scheme="slate"]` the same properties can be overridden separately for dark mode. The demo site (`docs/stylesheets/animated-mermaid-demo.css`) shows the pattern.
 
 ## Keyboard shortcuts
 
@@ -138,16 +149,17 @@ Bound when the host or one of its descendants has focus:
 - `ArrowRight`: next step.
 - `ArrowLeft`: previous step.
 - `R`: restart.
+- `L`: toggle loop.
 
 ## How it works
 
 Three layers.
 
 1. **Source**: a mermaid block with `%%` metadata. mermaid strips the `%%` lines before rendering, so the static diagram is unchanged.
-2. **Plugin** (Python, build time): parses the metadata, validates it, and wraps the rendered mermaid node in a host `<div>` with a sidecar `<script type="application/json">` payload.
-3. **Client** (TypeScript, runtime): waits for mermaid.js to insert the SVG via `MutationObserver`, then builds the sidebar, hooks up controls, and animates edges through the Web Animations API.
+2. **Plugin** (Python, build time): parses the metadata, validates it, and wraps the rendered mermaid node in a host `<div>` with a sidecar `<script type="application/json">` payload containing the flow definition and mermaid source.
+3. **Client** (TypeScript, runtime): owns mermaid rendering, then builds a three-zone layout (diagram area, right panel with detail and step list, bottom bar with timeline and controls) and animates edges through the Web Animations API.
 
-The plugin does not render the diagram. Mermaid.js still owns rendering. The client only decorates the resulting SVG.
+The client renders the diagram via mermaid.js and decorates the resulting SVG.
 
 For the full design see [DESIGN.md](./DESIGN.md).
 

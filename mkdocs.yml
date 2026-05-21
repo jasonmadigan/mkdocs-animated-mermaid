@@ -49,4 +49,5 @@ nav:
       - Tools/Call: examples/tools-call.md
       - Auth (OAuth): examples/auth.md
       - Server Registration: examples/registration.md
+      - URL Elicitation: examples/url-elicitation.md
   - Design: design.md
