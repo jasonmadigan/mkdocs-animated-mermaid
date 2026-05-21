@@ -37,10 +37,16 @@ flowchart LR
 %%       kind: response
 %%       title: Broker returns capabilities and session id
 %%       summary: Broker responds with capabilities and a gateway session id. The client must include this id in subsequent requests.
-    client[Client]
-    envoy[Envoy]
-    router[Router]
-    broker[Broker]
+    subgraph Client
+        client[Client]
+    end
+    subgraph Gateway
+        envoy[Envoy]
+    end
+    subgraph "Control Plane"
+        router[Router]
+        broker[Broker]
+    end
 
     client e1@--> envoy
     envoy e2@--> router

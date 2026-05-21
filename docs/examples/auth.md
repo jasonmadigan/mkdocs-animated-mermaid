@@ -82,13 +82,23 @@ flowchart LR
 %%       kind: response
 %%       title: Broker returns init response
 %%       summary: Broker responds with capabilities and session id. Auth is transparent to the MCP protocol.
-    client[Client]
-    envoy[Envoy]
-    router[Router]
-    broker[Broker]
-    auth[Auth WASM]
-    authorino[Authorino]
-    authserver[Auth Server]
+    subgraph Client
+        client[Client]
+    end
+    subgraph Gateway
+        envoy[Envoy]
+    end
+    subgraph Auth
+        auth[Auth WASM]
+        authorino[Authorino]
+    end
+    subgraph "Control Plane"
+        router[Router]
+        broker[Broker]
+    end
+    subgraph "Auth Server"
+        authserver[Auth Server]
+    end
 
     client e1@--> envoy
     envoy e2@--> router

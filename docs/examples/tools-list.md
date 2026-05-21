@@ -37,10 +37,16 @@ flowchart LR
 %%       kind: response
 %%       title: Broker returns aggregated tools
 %%       summary: Client receives the combined tool list, with each tool prefixed by its server name.
-    client[Client]
-    envoy[Envoy]
-    router[Router]
-    broker[Broker]
+    subgraph Client
+        client[Client]
+    end
+    subgraph Gateway
+        envoy[Envoy]
+    end
+    subgraph "Control Plane"
+        router[Router]
+        broker[Broker]
+    end
 
     client e1@--> envoy
     envoy e2@--> router

@@ -82,13 +82,21 @@ flowchart LR
 %%       kind: response
 %%       title: Upstream returns tool result
 %%       summary: Request routed through Envoy to the upstream MCP server. Token validates, result returned.
-    client[Client]
-    user[User/Browser]
-    envoy[Envoy]
-    router[Router]
-    broker[Broker]
-    cache[Session Cache]
-    upstream[Upstream MCP Server]
+    subgraph client-side [Client]
+        client[MCP Client]
+        user[User/Browser]
+    end
+
+    subgraph gateway [MCP Gateway]
+        envoy[Envoy]
+        router[Router]
+        broker[Broker]
+        cache[Session Cache]
+    end
+
+    subgraph backend [Backend]
+        upstream[Upstream MCP Server]
+    end
 
     client e1@--> envoy
     envoy e2@--> router

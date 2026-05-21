@@ -52,12 +52,18 @@ flowchart LR
 %%       kind: response
 %%       title: Controller updates status
 %%       summary: Controller updates the MCPServerRegistration status to Ready.
-    k8sapi[K8s API]
-    controller[Controller]
-    secret[Config Secret]
-    broker[Broker]
-    router[Router]
-    server1[Server 1]
+    subgraph Kubernetes
+        k8sapi[K8s API]
+        controller[Controller]
+        secret[Config Secret]
+    end
+    subgraph "Control Plane"
+        broker[Broker]
+        router[Router]
+    end
+    subgraph Backend
+        server1[Server 1]
+    end
 
     k8sapi e1@--> controller
     controller e2@--> k8sapi

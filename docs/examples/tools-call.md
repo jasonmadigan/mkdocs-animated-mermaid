@@ -62,11 +62,19 @@ flowchart LR
 %%       kind: response
 %%       title: Server 1 returns tool result
 %%       summary: Server 1 executes the tool and returns the result via Envoy.
-    client[Client]
-    envoy[Envoy]
-    router[Router]
-    cache[Cache]
-    server1[Server 1]
+    subgraph Client
+        client[Client]
+    end
+    subgraph Gateway
+        envoy[Envoy]
+    end
+    subgraph "Control Plane"
+        router[Router]
+        cache[Cache]
+    end
+    subgraph Backend
+        server1[Server 1]
+    end
 
     client e1@--> envoy
     envoy e2@--> router
