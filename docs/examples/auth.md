@@ -70,40 +70,46 @@ flowchart LR
 %%     - id: 12
 %%       edge: e12
 %%       kind: request
-%%       title: WASM filter consults Authorino again
-%%       summary: WASM filter evaluates auth again. This time the JWT is present and valid.
+%%       title: Envoy calls Router via ext_proc
+%%       summary: Router processes the retry request, sets method headers. No authority override.
 %%     - id: 13
 %%       edge: e13
 %%       kind: request
-%%       title: Envoy routes to Broker
-%%       summary: Auth passes. Envoy routes to the Broker (default backend for /mcp).
+%%       title: WASM filter consults Authorino again
+%%       summary: WASM filter evaluates auth again. This time the JWT is present and valid.
 %%     - id: 14
 %%       edge: e14
+%%       kind: request
+%%       title: Envoy routes to Broker
+%%       summary: Auth passes. Envoy routes to the Broker (default backend for /mcp).
+%%     - id: 15
+%%       edge: e15
 %%       kind: response
 %%       title: Broker returns init response
 %%       summary: Broker responds with capabilities and session id. Auth is transparent to the MCP protocol.
-    subgraph Client
+    subgraph client-side [Client]
         client[Client]
     end
-    subgraph Gateway
+
+    subgraph gateway [MCP Gateway]
         envoy[Envoy]
-    end
-    subgraph Auth
-        auth[Auth WASM]
-        authorino[Authorino]
-    end
-    subgraph "Control Plane"
         router[Router]
         broker[Broker]
     end
-    subgraph "Auth Server"
+
+    subgraph auth [Auth]
+        wasm[Auth WASM]
+        authorino[Authorino]
+    end
+
+    subgraph external [External]
         authserver[Auth Server]
     end
 
     client e1@--> envoy
     envoy e2@--> router
-    envoy e3@--> auth
-    auth e4@-.-> authorino
+    envoy e3@--> wasm
+    wasm e4@-.-> authorino
     authorino e5@--> client
     client e6@--> envoy
     envoy e7@--> broker
@@ -111,9 +117,10 @@ flowchart LR
     client e9@--> authserver
     authserver e10@-.-> client
     client e11@--> envoy
-    envoy e12@--> auth
-    envoy e13@--> broker
-    broker e14@-.-> client
+    envoy e12@--> router
+    envoy e13@--> wasm
+    envoy e14@--> broker
+    broker e15@-.-> client
 ```
 
 ### Step 1: Client sends init without auth { #step-1 }
@@ -237,7 +244,16 @@ Content-Type: application/json
 }
 ```
 
-### Step 12: WASM filter consults Authorino again { #step-12 }
+### Step 12: Envoy calls Router via ext_proc { #step-12 }
+
+```
+Router processes the retry request.
+Identifies method: initialize
+Sets x-mcp-method header.
+No :authority override.
+```
+
+### Step 13: WASM filter consults Authorino again { #step-13 }
 
 ```
 Authorino evaluates AuthPolicy:
@@ -247,7 +263,7 @@ Authorino evaluates AuthPolicy:
   - Result: ALLOW
 ```
 
-### Step 13: Envoy routes to Broker { #step-13 }
+### Step 14: Envoy routes to Broker { #step-14 }
 
 ```
 Envoy routing decision:
@@ -258,7 +274,7 @@ Auth context headers added by
 Authorino (e.g. x-authorised-tools).
 ```
 
-### Step 14: Broker returns init response { #step-14 }
+### Step 15: Broker returns init response { #step-15 }
 
 ```http
 HTTP 200

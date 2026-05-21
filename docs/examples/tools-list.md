@@ -31,19 +31,18 @@ flowchart LR
 %%       edge: e4
 %%       kind: request
 %%       title: Envoy routes to Broker
-%%       summary: Broker assembles the aggregated tool list from all connected upstream MCP servers.
+%%       summary: Broker aggregates tools from all connected upstream MCP servers, prefixing each with the server name.
 %%     - id: 5
 %%       edge: e5
 %%       kind: response
 %%       title: Broker returns aggregated tools
 %%       summary: Client receives the combined tool list, with each tool prefixed by its server name.
-    subgraph Client
+    subgraph client-side [Client]
         client[Client]
     end
-    subgraph Gateway
+
+    subgraph gateway [MCP Gateway]
         envoy[Envoy]
-    end
-    subgraph "Control Plane"
         router[Router]
         broker[Broker]
     end
@@ -96,10 +95,6 @@ registered upstream MCP servers.
 
 Each tool is prefixed with the
 server name: server1_greet, server2_hello
-
-Filtering applied via:
-  - x-authorised-tools header (signed)
-  - x-mcp-virtualserver header (client)
 ```
 
 ### Step 5: Broker returns aggregated tools { #step-5 }

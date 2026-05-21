@@ -37,13 +37,12 @@ flowchart LR
 %%       kind: response
 %%       title: Broker returns capabilities and session id
 %%       summary: Broker responds with capabilities and a gateway session id. The client must include this id in subsequent requests.
-    subgraph Client
+    subgraph client-side [Client]
         client[Client]
     end
-    subgraph Gateway
+
+    subgraph gateway [MCP Gateway]
         envoy[Envoy]
-    end
-    subgraph "Control Plane"
         router[Router]
         broker[Broker]
     end
@@ -77,10 +76,9 @@ Content-Type: application/json
 
 ```
 Envoy ext_proc ProcessingRequest
-Phase: request_headers + request_body
-
-Router parses the JSON-RPC body to
-determine method type (initialize).
+Phase 1: request_headers -- Router inspects headers.
+Phase 2: request_body -- Router parses JSON-RPC body,
+determines method type (initialize).
 ```
 
 ### Step 3: Router sets method header { #step-3 }

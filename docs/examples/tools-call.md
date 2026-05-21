@@ -62,17 +62,15 @@ flowchart LR
 %%       kind: response
 %%       title: Server 1 returns tool result
 %%       summary: Server 1 executes the tool and returns the result via Envoy.
-    subgraph Client
+    subgraph client-side [Client]
         client[Client]
     end
-    subgraph Gateway
+    subgraph gateway [MCP Gateway]
         envoy[Envoy]
-    end
-    subgraph "Control Plane"
         router[Router]
-        cache[Cache]
+        cache[Session Cache]
     end
-    subgraph Backend
+    subgraph backend [Backend]
         server1[Server 1]
     end
 
@@ -131,13 +129,15 @@ Result: MISS (no backend session yet)
 ### Step 4: Router hairpins an initialize through Envoy { #step-4 }
 
 ```
-Router calls InitForClient() which
-creates an HTTP client targeting:
+Router mints a short-lived JWT for the
+hairpin request via GenerateBackendInitToken.
+
+HTTP client targets:
   http://MCPGatewayInternalHostname/mcp
 
 Headers set:
   mcp-init-host: server1.<host>
-  x-api-key: <router-api-key>
+  router-key: <short-lived-jwt>
 
 This request re-enters Envoy and
 goes through ext_proc again.
@@ -190,7 +190,7 @@ ext_proc response sets:
   :authority: server1.<host>
   :path: /mcp
   mcp-session-id: <backend-session-id>
-  x-mcp-tool: greet
+  x-mcp-toolname: greet
   x-mcp-method: tools/call
 
 Body modified:

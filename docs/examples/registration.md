@@ -31,7 +31,7 @@ flowchart LR
 %%       edge: e4
 %%       kind: request
 %%       title: Controller writes config Secret
-%%       summary: Controller assembles the full gateway configuration and writes it to a Kubernetes Secret.
+%%       summary: Controller assembles the gateway configuration (URLs, prefixes, resolved credentials) and writes it to a Kubernetes Secret.
 %%     - id: 5
 %%       edge: e5
 %%       kind: internal
@@ -52,16 +52,18 @@ flowchart LR
 %%       kind: response
 %%       title: Controller updates status
 %%       summary: Controller updates the MCPServerRegistration status to Ready.
-    subgraph Kubernetes
+    subgraph k8s [Kubernetes]
         k8sapi[K8s API]
+    end
+    subgraph control-plane [Control Plane]
         controller[Controller]
         secret[Config Secret]
     end
-    subgraph "Control Plane"
+    subgraph data-plane [Data Plane]
         broker[Broker]
         router[Router]
     end
-    subgraph Backend
+    subgraph upstream [Upstream]
         server1[Server 1]
     end
 
@@ -119,9 +121,10 @@ Resolved URL:
 ```
 Secret contains:
   - List of all registered servers
-  - Backend URLs
-  - Auth credentials per server
+  - Backend URLs and hostnames
   - Server prefixes for tool naming
+  - Resolved credential values
+    (read from each credentialRef secret)
 
 Secret has label:
   mcp.kuadrant.io/secret: "true"
