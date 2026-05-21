@@ -23,56 +23,69 @@ beforeEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("sidebar header compactness", () => {
-  it("description is set as title attribute on the heading, not a visible paragraph", () => {
+describe("sidebar produces right panel and bottom bar", () => {
+  it("returns rightPanel and bottomBar elements", () => {
     const pb = new Playback(makeFlow());
-    const { root } = buildSidebar(pb, EMPTY_DETAILS);
-    document.body.appendChild(root);
+    const { rightPanel, bottomBar } = buildSidebar(pb, EMPTY_DETAILS);
+    expect(rightPanel).toBeInstanceOf(HTMLElement);
+    expect(bottomBar).toBeInstanceOf(HTMLElement);
+  });
 
-    const title = root.querySelector(".am-sidebar-title") as HTMLElement;
+  it("right panel contains detail and step list", () => {
+    const pb = new Playback(makeFlow());
+    const { rightPanel } = buildSidebar(pb, EMPTY_DETAILS);
+    document.body.appendChild(rightPanel);
+
+    expect(rightPanel.querySelector(".am-detail")).not.toBeNull();
+    expect(rightPanel.querySelector(".am-steplist")).not.toBeNull();
+  });
+
+  it("bottom bar contains title, controls, legend, and timeline", () => {
+    const pb = new Playback(makeFlow());
+    const { bottomBar } = buildSidebar(pb, EMPTY_DETAILS);
+    document.body.appendChild(bottomBar);
+
+    expect(bottomBar.querySelector(".am-bar-title")).not.toBeNull();
+    expect(bottomBar.querySelector(".am-controls")).not.toBeNull();
+    expect(bottomBar.querySelector(".am-legend")).not.toBeNull();
+    expect(bottomBar.querySelector(".am-timeline-rail")).not.toBeNull();
+  });
+
+  it("title text matches flow title", () => {
+    const pb = new Playback(makeFlow());
+    const { bottomBar } = buildSidebar(pb, EMPTY_DETAILS);
+    document.body.appendChild(bottomBar);
+
+    const title = bottomBar.querySelector(".am-bar-title") as HTMLElement;
+    expect(title.textContent).toBe("Test Flow");
+  });
+
+  it("description is set as title attribute on the heading", () => {
+    const pb = new Playback(makeFlow());
+    const { bottomBar } = buildSidebar(pb, EMPTY_DETAILS);
+    document.body.appendChild(bottomBar);
+
+    const title = bottomBar.querySelector(".am-bar-title") as HTMLElement;
     expect(title.getAttribute("title")).toBe("A longer description of the flow");
-
-    const desc = root.querySelector(".am-sidebar-desc");
-    expect(desc).toBeNull();
   });
 
   it("omits title attribute when flow has no description", () => {
     const pb = new Playback(makeFlow({ description: undefined }));
-    const { root } = buildSidebar(pb, EMPTY_DETAILS);
-    document.body.appendChild(root);
+    const { bottomBar } = buildSidebar(pb, EMPTY_DETAILS);
+    document.body.appendChild(bottomBar);
 
-    const title = root.querySelector(".am-sidebar-title") as HTMLElement;
+    const title = bottomBar.querySelector(".am-bar-title") as HTMLElement;
     expect(title.getAttribute("title")).toBeNull();
   });
 
-  it("controls bar is inside the sidebar header", () => {
+  it("bar row children are ordered: title, controls, legend", () => {
     const pb = new Playback(makeFlow());
-    const { root } = buildSidebar(pb, EMPTY_DETAILS);
-    document.body.appendChild(root);
+    const { bottomBar } = buildSidebar(pb, EMPTY_DETAILS);
+    document.body.appendChild(bottomBar);
 
-    const header = root.querySelector(".am-sidebar-header") as HTMLElement;
-    const controls = header.querySelector(".am-controls");
-    expect(controls).not.toBeNull();
-  });
-
-  it("progress bar is inside the sidebar header", () => {
-    const pb = new Playback(makeFlow());
-    const { root } = buildSidebar(pb, EMPTY_DETAILS);
-    document.body.appendChild(root);
-
-    const header = root.querySelector(".am-sidebar-header") as HTMLElement;
-    const progress = header.querySelector(".am-progress");
-    expect(progress).not.toBeNull();
-  });
-
-  it("header children are ordered: title, controls, progress", () => {
-    const pb = new Playback(makeFlow());
-    const { root } = buildSidebar(pb, EMPTY_DETAILS);
-    document.body.appendChild(root);
-
-    const header = root.querySelector(".am-sidebar-header") as HTMLElement;
-    const children = Array.from(header.children);
+    const barRow = bottomBar.querySelector(".am-bar-row") as HTMLElement;
+    const children = Array.from(barRow.children);
     const classes = children.map((c) => c.className.split(" ")[0]);
-    expect(classes).toEqual(["am-sidebar-title", "am-controls", "am-progress"]);
+    expect(classes).toEqual(["am-bar-title", "am-controls", "am-legend"]);
   });
 });

@@ -32,6 +32,7 @@ export class Controller {
     this.layout = document.createElement("div");
     this.layout.className = "am-layout";
 
+    // left column: diagram
     this.diagramWrap = document.createElement("div");
     this.diagramWrap.className = "am-diagram";
 
@@ -43,8 +44,14 @@ export class Controller {
 
     this.sidebar = buildSidebar(this.pb, this.details);
 
-    this.layout.appendChild(this.diagramWrap);
-    this.layout.appendChild(this.sidebar.root);
+    // layout D: left column + right panel, then bottom bar full-width below
+    const mainRow = document.createElement("div");
+    mainRow.className = "am-main-row";
+    mainRow.appendChild(this.diagramWrap);
+    mainRow.appendChild(this.sidebar.rightPanel);
+
+    this.layout.appendChild(mainRow);
+    this.layout.appendChild(this.sidebar.bottomBar);
     host.appendChild(this.layout);
 
     // clear mermaid's inline max-width and width attribute so css

@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 
 describe("detailPanel structure", () => {
-  it("header contains badge then title in order", () => {
+  it("header contains title then dots row in order", () => {
     const pb = new Playback(makeFlow());
     const { root } = buildDetailPanel(pb, DETAILS);
     document.body.appendChild(root);
@@ -37,33 +37,64 @@ describe("detailPanel structure", () => {
 
     const children = Array.from(header.children);
     const classes = children.map((c) => c.className);
-    expect(classes).toEqual(["am-detail-step", "am-detail-title"]);
+    expect(classes).toEqual(["am-detail-title", "am-detail-dots"]);
   });
 
-  it("badge shows step number and total", () => {
+  it("creates one dot per step", () => {
     const pb = new Playback(makeFlow());
     const { root } = buildDetailPanel(pb, DETAILS);
     document.body.appendChild(root);
 
-    const badge = root.querySelector(".am-detail-step") as HTMLElement;
-    expect(badge.textContent).toBe("Step 1 / 3");
+    const dots = root.querySelectorAll(".am-detail-dot");
+    expect(dots.length).toBe(3);
   });
 
-  it("badge updates data-kind to match current step", () => {
+  it("first dot is active on initial render", () => {
+    const pb = new Playback(makeFlow());
+    const { root } = buildDetailPanel(pb, DETAILS);
+    document.body.appendChild(root);
+
+    const dots = root.querySelectorAll(".am-detail-dot");
+    expect(dots[0].classList.contains("is-active")).toBe(true);
+    expect(dots[1].classList.contains("is-active")).toBe(false);
+  });
+
+  it("dots update state on step change", () => {
     const pb = new Playback(makeFlow());
     const { root, update } = buildDetailPanel(pb, DETAILS);
     document.body.appendChild(root);
 
-    const badge = root.querySelector(".am-detail-step") as HTMLElement;
-    expect(badge.dataset.kind).toBe("request");
-
     pb.next();
     update();
-    expect(badge.dataset.kind).toBe("response");
 
-    pb.next();
+    const dots = root.querySelectorAll(".am-detail-dot");
+    expect(dots[0].classList.contains("is-past")).toBe(true);
+    expect(dots[1].classList.contains("is-active")).toBe(true);
+    expect(dots[2].classList.contains("is-active")).toBe(false);
+  });
+
+  it("dots are clickable and jump to step", () => {
+    const pb = new Playback(makeFlow());
+    const { root, update } = buildDetailPanel(pb, DETAILS);
+    document.body.appendChild(root);
+
+    const dots = root.querySelectorAll(".am-detail-dot");
+    (dots[2] as HTMLElement).click();
     update();
-    expect(badge.dataset.kind).toBe("internal");
+
+    expect(dots[0].classList.contains("is-past")).toBe(true);
+    expect(dots[1].classList.contains("is-past")).toBe(true);
+    expect(dots[2].classList.contains("is-active")).toBe(true);
+  });
+
+  it("dots have accessible labels", () => {
+    const pb = new Playback(makeFlow());
+    const { root } = buildDetailPanel(pb, DETAILS);
+    document.body.appendChild(root);
+
+    const dots = root.querySelectorAll(".am-detail-dot");
+    expect(dots[0].getAttribute("aria-label")).toBe("Step 1: First");
+    expect(dots[1].getAttribute("aria-label")).toBe("Step 2: Second");
   });
 
   it("title displays current step title", () => {
@@ -94,9 +125,16 @@ describe("detailPanel structure", () => {
     const { root } = buildDetailPanel(pb, DETAILS);
     document.body.appendChild(root);
 
-    const badge = root.querySelector(".am-detail-step") as HTMLElement;
     const title = root.querySelector(".am-detail-title") as HTMLElement;
-    expect(badge.textContent).toBe("");
     expect(title.textContent).toBe("");
+  });
+
+  it("no badge element exists", () => {
+    const pb = new Playback(makeFlow());
+    const { root } = buildDetailPanel(pb, DETAILS);
+    document.body.appendChild(root);
+
+    // the old badge class should not be present
+    expect(root.querySelector(".am-detail-step")).toBeNull();
   });
 });

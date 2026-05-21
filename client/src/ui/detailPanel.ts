@@ -13,11 +13,33 @@ export function buildDetailPanel(pb: Playback, details: StepDetails): DetailPane
   const header = document.createElement("div");
   header.className = "am-detail-header";
 
-  const stepBadge = document.createElement("span");
-  stepBadge.className = "am-detail-step";
-
   const titleEl = document.createElement("h3");
   titleEl.className = "am-detail-title";
+
+  // progress dot row replaces the "Step X / N" badge
+  const dotsRow = document.createElement("div");
+  dotsRow.className = "am-detail-dots";
+  dotsRow.setAttribute("role", "group");
+  dotsRow.setAttribute("aria-label", "Step progress");
+
+  const dots: HTMLElement[] = [];
+  pb.flow.steps.forEach((step, idx) => {
+    const dot = document.createElement("span");
+    dot.className = "am-detail-dot";
+    dot.dataset.idx = String(idx);
+    dot.setAttribute("role", "button");
+    dot.setAttribute("tabindex", "0");
+    dot.setAttribute("aria-label", `Step ${step.id}: ${step.title}`);
+    dot.addEventListener("click", () => pb.jump(idx));
+    dot.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        pb.jump(idx);
+      }
+    });
+    dotsRow.appendChild(dot);
+    dots.push(dot);
+  });
 
   const summaryEl = document.createElement("p");
   summaryEl.className = "am-detail-summary";
@@ -25,8 +47,8 @@ export function buildDetailPanel(pb: Playback, details: StepDetails): DetailPane
   const body = document.createElement("div");
   body.className = "am-detail-body";
 
-  header.appendChild(stepBadge);
   header.appendChild(titleEl);
+  header.appendChild(dotsRow);
   root.appendChild(header);
   root.appendChild(summaryEl);
   root.appendChild(body);
@@ -34,18 +56,24 @@ export function buildDetailPanel(pb: Playback, details: StepDetails): DetailPane
   function update() {
     const step = pb.currentStep();
     if (!step) {
-      stepBadge.textContent = "";
       titleEl.textContent = "";
       summaryEl.textContent = "";
       body.innerHTML = "";
+      dots.forEach((d) => {
+        d.classList.remove("is-past", "is-active");
+      });
       return;
     }
-    stepBadge.textContent = `Step ${step.id} / ${pb.totalSteps()}`;
-    stepBadge.dataset.kind = step.kind ?? "request";
     titleEl.textContent = step.title;
     summaryEl.textContent = step.summary;
     const detail = details[step.id];
     body.innerHTML = detail ?? "";
+
+    // update dot states
+    dots.forEach((d, i) => {
+      d.classList.toggle("is-past", i < pb.index);
+      d.classList.toggle("is-active", i === pb.index);
+    });
   }
 
   update();

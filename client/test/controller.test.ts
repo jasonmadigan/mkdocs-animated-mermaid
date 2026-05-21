@@ -68,14 +68,24 @@ beforeEach(() => {
 });
 
 describe("Controller", () => {
-  it("constructs sidebar and applies initial dim state", () => {
+  it("constructs layout with right panel and bottom bar", () => {
     const { host, svg } = makeFakeMermaidSvg();
     new Controller(host, svg, buildPayload());
-    const sidebar = host.querySelector(".am-sidebar");
-    expect(sidebar).not.toBeNull();
+    expect(host.querySelector(".am-right-panel")).not.toBeNull();
+    expect(host.querySelector(".am-bottom-bar")).not.toBeNull();
+    expect(host.querySelector(".am-main-row")).not.toBeNull();
+  });
+
+  it("renders step items in the right panel", () => {
+    const { host, svg } = makeFakeMermaidSvg();
+    new Controller(host, svg, buildPayload());
     const stepItems = host.querySelectorAll(".am-step");
     expect(stepItems.length).toBe(2);
-    // step 1 active by default, both endpoints lit.
+  });
+
+  it("applies initial dim state to svg nodes", () => {
+    const { host, svg } = makeFakeMermaidSvg();
+    new Controller(host, svg, buildPayload());
     const activeNodes = svg.querySelectorAll("g.node.is-active");
     expect(activeNodes.length).toBe(2);
   });
@@ -126,7 +136,7 @@ describe("Controller", () => {
     expect(svg.querySelectorAll("path.is-active-edge").length).toBe(1);
   });
 
-  it("sidebar contains an edge type legend", () => {
+  it("bottom bar contains an edge type legend", () => {
     const { host, svg } = makeFakeMermaidSvg();
     new Controller(host, svg, buildPayload());
     const legend = host.querySelector(".am-legend");
@@ -135,25 +145,33 @@ describe("Controller", () => {
     expect(items.length).toBe(4);
   });
 
-  it("sidebar contains a progress bar", () => {
+  it("bottom bar contains a timeline", () => {
     const { host, svg } = makeFakeMermaidSvg();
     new Controller(host, svg, buildPayload());
-    const bar = host.querySelector(".am-progress");
-    expect(bar).not.toBeNull();
-    const segs = host.querySelectorAll(".am-progress-seg");
-    expect(segs.length).toBe(2);
+    const rail = host.querySelector(".am-timeline-rail");
+    expect(rail).not.toBeNull();
+    const nodes = host.querySelectorAll(".am-timeline-node");
+    expect(nodes.length).toBe(2);
   });
 
-  it("progress bar updates on step navigation", () => {
+  it("timeline updates on step navigation", () => {
     const { host, svg } = makeFakeMermaidSvg();
     new Controller(host, svg, buildPayload());
-    const segs = host.querySelectorAll(".am-progress-seg");
-    expect(segs[0].classList.contains("is-active")).toBe(true);
-    expect(segs[1].classList.contains("is-future")).toBe(true);
+    const nodes = host.querySelectorAll(".am-timeline-node");
+    expect(nodes[0].classList.contains("is-active")).toBe(true);
     // advance
     host.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
-    expect(segs[0].classList.contains("is-past")).toBe(true);
-    expect(segs[1].classList.contains("is-active")).toBe(true);
+    expect(nodes[0].classList.contains("is-past")).toBe(true);
+    expect(nodes[1].classList.contains("is-active")).toBe(true);
+  });
+
+  it("detail panel shows progress dots instead of badge", () => {
+    const { host, svg } = makeFakeMermaidSvg();
+    new Controller(host, svg, buildPayload());
+    expect(host.querySelector(".am-detail-dots")).not.toBeNull();
+    expect(host.querySelectorAll(".am-detail-dot").length).toBe(2);
+    // old badge should not exist
+    expect(host.querySelector(".am-detail-step")).toBeNull();
   });
 
   it("dimmed nodes shrink to dim opacity via class", () => {
@@ -250,24 +268,18 @@ describe("diagram scaling", () => {
     const { host } = makeFakeMermaidSvg();
     new Controller(host, makeFakeMermaidSvg().svg, buildPayload());
     const mermaidDiv = host.querySelector(".am-diagram .mermaid") as HTMLElement;
-    // the mermaid wrapper should not constrain itself to content width;
-    // flexbox on .am-diagram handles centering.
     expect(mermaidDiv).not.toBeNull();
   });
 
   it("svg inline max-width is removed so css can scale it", () => {
     const { host, svg } = makeFakeMermaidSvg();
-    // simulate mermaid setting an inline max-width (its default behaviour)
     svg.style.maxWidth = "345.2px";
     new Controller(host, svg, buildPayload());
-    // controller should clear the inline max-width so the stylesheet rules
-    // govern scaling instead of mermaid's fixed value
     expect(svg.style.maxWidth).toBe("");
   });
 
   it("svg width attribute is removed so viewBox drives scaling", () => {
     const { host, svg } = makeFakeMermaidSvg();
-    // mermaid sets width="100%" on the svg element
     svg.setAttribute("width", "100%");
     new Controller(host, svg, buildPayload());
     expect(svg.hasAttribute("width")).toBe(false);
@@ -296,7 +308,6 @@ describe("edgeDrawDuration", () => {
   });
 
   it("scales linearly for mid-range paths", () => {
-    // 300px * 0.8 = 240ms
     expect(edgeDrawDuration(300)).toBe(240);
   });
 
@@ -305,12 +316,10 @@ describe("edgeDrawDuration", () => {
   });
 
   it("caps at maximum for paths at the threshold", () => {
-    // 625px * 0.8 = 500ms (exactly at cap)
     expect(edgeDrawDuration(625)).toBe(500);
   });
 
   it("returns floor for paths just at the floor boundary", () => {
-    // 187.5px * 0.8 = 150ms (exactly at floor)
     expect(edgeDrawDuration(187.5)).toBe(150);
   });
 });
