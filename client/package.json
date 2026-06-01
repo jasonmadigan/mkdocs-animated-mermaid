@@ -16,6 +16,6 @@
     "esbuild": "^0.28.0",
     "jsdom": "^29.1.1",
     "typescript": "^5.4.0",
-    "vitest": "^3.2.0"
+    "vitest": "^4.1.0"
   }
 }
